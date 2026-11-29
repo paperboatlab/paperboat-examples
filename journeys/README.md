@@ -44,4 +44,4 @@ and their station files in `/tmp/paperboat-runtime`. A desktop's own Paperboat, 
 
 Each journey leaves a screenshot in `shots/` and in the HTML report (`report/`). The only network is the release
 downloads, the runtimes' images (pinned by digest in each `runtime.toml`) and, on a first run, the Julia packages
-the JulixPlot example's Manifest pins; the package folders are kept between runs (`JOURNEYS_DEPS`, CI's cache).
+the JulixPlot example's Manifest pins; the package folders are kept between local runs (`JOURNEYS_DEPS`); CI runs cold, as a release does.

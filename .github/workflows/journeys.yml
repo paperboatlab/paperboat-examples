@@ -76,7 +76,9 @@ jobs:
         with:
           repository: paperboatlab/paperboat-examples   # a caller's run checks out its pin (inputs.ref), not its own repository
           ref: ${{ inputs.ref }}
-      # off the checkout (an example's folder is read-only to the apps): the run, and the package folders kept between runs
+      # off the checkout (an example's folder is read-only to the apps)
+      # no package cache: files a container wrote come back from actions/cache owned by the runner, which the next
+      # run's containers can't use (a Julia session then exits at once); a release's run is cold anyway
       - run: echo "JOURNEYS_ROOT=$RUNNER_TEMP/journeys-run" >> "$GITHUB_ENV" && echo "JOURNEYS_DEPS=$RUNNER_TEMP/journeys-deps" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
@@ -104,21 +106,10 @@ jobs:
             echo "| $n | this run's own build |" >> "$GITHUB_STEP_SUMMARY"
           done
           ls -l "$JOURNEYS_DIST"
-      # the runtimes' package folders (Julia's precompiled JulixPlot) of earlier runs, keyed by the Manifests they hold
-      - uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/journeys-deps
-          key: journeys-deps-${{ matrix.project }}-${{ hashFiles('julix/03-julixplot/Manifest.toml') }}
-          restore-keys: journeys-deps-${{ matrix.project }}-
       - run: npm ci
         working-directory: journeys
       - run: xvfb-run -a npx playwright test --project ${{ matrix.project }}
         working-directory: journeys
-      - if: success()  # a failed run's package folders may be half installed
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/journeys-deps
-          key: journeys-deps-${{ matrix.project }}-${{ hashFiles('julix/03-julixplot/Manifest.toml') }}-${{ github.run_id }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:

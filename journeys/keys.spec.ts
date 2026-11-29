@@ -21,6 +21,12 @@ const FILE: Partial<Record<App, {name: string; text: string; note: string; edit:
     }).toPass({timeout: 120_000});
     await p.getByRole('menubar').getByRole('menuitem', {name: 'View', exact: true}).click();
     await p.getByRole('menuitemcheckbox', {name: 'Text', exact: true}).click();
+    // articula#68: on a fresh install the Modelica library can't install and the Console covers the editor; hide it
+    // as a user would (View › Console), so the editor's keys are what this checks
+    await p.getByRole('menubar').getByRole('menuitem', {name: 'View', exact: true}).click();
+    const shown = p.getByRole('menuitemcheckbox', {name: /^Console/});
+    if (await shown.getAttribute('aria-checked') === 'true') await shown.click();
+    else await p.keyboard.press('Escape');
   }},
 };
 
