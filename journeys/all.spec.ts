@@ -128,6 +128,7 @@ test('Settings: every dropdown shows a chevron and opens a menu', async ({open},
       await expect(page.getByRole('menu')).toHaveCount(0);
     }
   }
-  expect(seen, 'Settings has no dropdown at all').toBeGreaterThan(0);
+  // the code editors' Settings have the Editor page's (Keys, Theme, Font…); Simplicial's has none to check
+  if (app() !== 'simplicial') expect(seen, 'Settings has no dropdown at all').toBeGreaterThan(0);
   await shot(page, info);
 });

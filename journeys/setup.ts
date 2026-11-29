@@ -6,7 +6,7 @@ import {execFileSync, spawn} from 'node:child_process';
 import {chmodSync, existsSync, openSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
-import {APPS, bin, deps, dist, env, images, prefix, root, sh} from './lib.ts';
+import {APPS, bin, deps, dist, env, images, prefix, root, runtimeDir, sh} from './lib.ts';
 
 // a folder as it is (git's read-only packs too) in place of `to`
 const copy = (from: string, to: string) => execFileSync('sh', ['-c', 'chmod -R u+w "$2" 2>/dev/null; rm -rf "$2" && mkdir -p "$(dirname "$2")" && cp -a "$1" "$2"', '-', from, to]);
@@ -26,6 +26,7 @@ export function endRun() {
   const pause = join(env.XDG_RUNTIME_DIR, 'libpod/tmp/pause.pid');
   if (existsSync(pause)) ours.push(Number(readFileSync(pause, 'utf8')));
   for (const p of ours) try { process.kill(p, 'SIGKILL'); } catch {}
+  rmSync(runtimeDir, {recursive: true, force: true});  // its pause process gone, nothing in it is mounted any more
   const records = '/tmp/paperboat-runtime';
   for (const f of existsSync(records) ? readdirSync(records) : []) {
     try { if (ours.includes(JSON.parse(readFileSync(join(records, f), 'utf8')).pid)) rmSync(join(records, f)); } catch {}
@@ -37,7 +38,8 @@ export default async function setup() {
   if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) return;
   endRun();  // the last run's, if it didn't end
   try { rmSync(root, {recursive: true, force: true}); } catch { execFileSync('podman', ['unshare', 'rm', '-rf', root]); }
-  mkdirSync(join(root, 'xdg/run'), {recursive: true, mode: 0o700});
+  rmSync(runtimeDir, {recursive: true, force: true});
+  mkdirSync(runtimeDir, {recursive: true, mode: 0o700});
   for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub']) mkdirSync(join(root, d), {recursive: true});
   const files = readdirSync(dist);
   const rpms = files.filter(f => /^paperboat-(cli|devel|launcher)-.*\.rpm$/.test(f));

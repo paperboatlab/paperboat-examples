@@ -2,6 +2,7 @@
 // window opened the way a user opens it, a screenshot per journey, and expected failures tied to their issue.
 import {_electron as electron, test as base, expect, type ElectronApplication, type Page, type TestInfo} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {existsSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
@@ -22,6 +23,11 @@ export const images = resolve(process.env.JOURNEYS_IMAGES || `${root}-images`);
 export const deps = resolve(process.env.JOURNEYS_DEPS || `${root}-deps`);
 /** Whether this run started with those folders (setup.ts): a cold run gets the first-install budgets. */
 export const warm = () => existsSync(join(root, 'warm'));
+/** podman's runtime dir (its pause process, netns, exits): the run's own, on the user's runtime tmpfs where podman
+ *  can make network namespaces (not under ~/.cache: SELinux refuses them there), or in the run without one. */
+const uid = process.getuid?.() ?? 0;
+export const runtimeDir = resolve(process.env.JOURNEYS_RUNTIME_DIR || (existsSync(`/run/user/${uid}`)
+  ? `/run/user/${uid}/paperboat-journeys-${createHash('sha256').update(root).digest('hex').slice(0, 8)}` : join(root, 'xdg/run')));
 /** Where the rpms' files go: / in CI (as rpm puts them, /opt/paperboat-launcher too), else a folder of the run's.
  *  Their scriptlets don't run, so there is no /usr/bin/paperboat-launcher link: the state the Launcher's own
  *  update leaves a desktop in (paperboat#98), where the CLI must still find the Launcher. */
@@ -42,19 +48,21 @@ export const env: Record<string, string> = {
   PAPERBOAT_UPDATE_RUNNER: join(root, 'bin/installer'),  // the installer, stubbed: Update now never installs anything
   XDG_DATA_HOME: join(root, 'xdg/data'),
   XDG_CONFIG_HOME: join(root, 'xdg/config'),
-  XDG_RUNTIME_DIR: join(root, 'xdg/run'),  // podman's tmp dir (its pause process, exits, persist): the run's own
+  XDG_RUNTIME_DIR: runtimeDir,  // podman's tmp dir (its pause process, netns, exits, persist): the run's own
 };
 for (const k of ['WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM_HINT', 'GITHUB_TOKEN', 'GH_TOKEN']) delete env[k];
 
 // Never the user's own Paperboat: a run whose socket or home were theirs would stop their paperboatd and sessions.
 {
-  const uid = process.getuid?.() ?? 0, own = [
+  const own = [
     process.env.XDG_RUNTIME_DIR && join(process.env.XDG_RUNTIME_DIR, 'paperboat'), `/tmp/paperboat-${uid}`, `/run/user/${uid}/paperboat`,
     join(process.env.XDG_DATA_HOME || join(homedir(), '.local/share'), 'paperboat'), join(homedir(), '.local/share/paperboat'),
   ].filter(Boolean).map(p => resolve(p as string));
-  for (const k of ['PAPERBOAT_RUNTIME_DIR', 'PAPERBOAT_HOME', 'XDG_RUNTIME_DIR'] as const)
+  for (const k of ['PAPERBOAT_RUNTIME_DIR', 'PAPERBOAT_HOME'] as const)
     if (own.includes(resolve(env[k])) || !resolve(env[k]).startsWith(`${root}/`))
       throw new Error(`refusing to run: ${k}=${env[k]} is not this run's own (${root}); JOURNEYS_ROOT must be a folder of its own`);
+  if (!/\/paperboat-journeys-[0-9a-f]{8}$|\/xdg\/run$/.test(runtimeDir) || [process.env.XDG_RUNTIME_DIR, `/run/user/${uid}`].includes(runtimeDir))
+    throw new Error(`refusing to run: XDG_RUNTIME_DIR=${runtimeDir} is not a folder of the run's own`);
   if ([homedir(), '/', '/tmp'].includes(root)) throw new Error(`refusing to run in ${root}: JOURNEYS_ROOT is wiped`);
 }
 
