@@ -36,11 +36,19 @@ of a local run (never in CI, where nothing else runs). A skip is never decided b
 
 `setup.ts` installs everything into a run folder of its own (`~/.cache/paperboat-journeys`, `JOURNEYS_ROOT`): the
 rpms' files (no scriptlets), each app with `paperboat app install` from its tarball through a GitHub of files, an
-empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with its own store,
-run root and `XDG_RUNTIME_DIR` (its own pause process). `lib.ts` refuses to run when any of these is the user's own.
+empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with a container store,
+run root and `XDG_RUNTIME_DIR` of the run's own (its own pause process); the runtimes' pinned images are pulled once
+into a store the runs only read (`JOURNEYS_IMAGES`). `lib.ts` refuses to run when any of these is the user's own.
 Each project starts as a new user (no recents, hubs, app settings or page storage). The run ends what it started and
 nothing else: its paperboatd by its own socket, its containers, the processes whose command line names its folder,
 and their station files in `/tmp/paperboat-runtime`. A desktop's own Paperboat, daemon and containers are never touched.
+
+A run only ever deletes folders a run made: `JOURNEYS_ROOT`, its runtime dir and `JOURNEYS_DEPS` get a
+`.paperboat-journeys` marker when a run creates them (`owned.ts`). An existing folder without it is refused, and so is
+any folder that is, holds or sits inside your home's own (`~/.local/share/paperboat`, `~/.config`, `/run/user/UID`…).
+`owned.test.ts` tries those and checks that nothing changes (`node --test --experimental-strip-types owned.test.ts`).
+`JOURNEYS_REUSE=1` (writing a journey) skips setup and teardown: the last run's paperboatd, stations and podman's
+pause process stay until the next full run ends them.
 
 Each journey leaves a screenshot in `shots/` and in the HTML report (`report/`). The only network is the release
 downloads, the runtimes' images (pinned by digest in each `runtime.toml`) and, on a first run, the Julia packages

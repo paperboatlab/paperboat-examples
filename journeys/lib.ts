@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
+import {check, MARK, ours} from './owned.ts';
 
 export const APPS = ['simplicial', 'julix', 'malachite', 'articula'] as const;
 export type App = (typeof APPS)[number];
@@ -52,18 +53,13 @@ export const env: Record<string, string> = {
 };
 for (const k of ['WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM_HINT', 'GITHUB_TOKEN', 'GH_TOKEN']) delete env[k];
 
-// Never the user's own Paperboat: a run whose socket or home were theirs would stop their paperboatd and sessions.
-{
-  const own = [
-    process.env.XDG_RUNTIME_DIR && join(process.env.XDG_RUNTIME_DIR, 'paperboat'), `/tmp/paperboat-${uid}`, `/run/user/${uid}/paperboat`,
-    join(process.env.XDG_DATA_HOME || join(homedir(), '.local/share'), 'paperboat'), join(homedir(), '.local/share/paperboat'),
-  ].filter(Boolean).map(p => resolve(p as string));
-  for (const k of ['PAPERBOAT_RUNTIME_DIR', 'PAPERBOAT_HOME'] as const)
-    if (own.includes(resolve(env[k])) || !resolve(env[k]).startsWith(`${root}/`))
-      throw new Error(`refusing to run: ${k}=${env[k]} is not this run's own (${root}); JOURNEYS_ROOT must be a folder of its own`);
-  if (!/\/paperboat-journeys-[0-9a-f]{8}$|\/xdg\/run$/.test(runtimeDir) || [process.env.XDG_RUNTIME_DIR, `/run/user/${uid}`].includes(runtimeDir))
-    throw new Error(`refusing to run: XDG_RUNTIME_DIR=${runtimeDir} is not a folder of the run's own`);
-  if ([homedir(), '/', '/tmp'].includes(root)) throw new Error(`refusing to run in ${root}: JOURNEYS_ROOT is wiped`);
+// Never the user's own: every folder the run writes or wipes must be a run's own (owned.ts). An existing JOURNEYS_ROOT,
+// runtime dir or JOURNEYS_DEPS without a run's marker is refused before anything runs, and nothing is ever deleted
+// but a marked folder.
+for (const [dir, what] of [[root, 'JOURNEYS_ROOT'], [runtimeDir, 'runtime dir'], [deps, 'JOURNEYS_DEPS'], [images, 'JOURNEYS_IMAGES']] as const) {
+  check(dir, what);
+  if (what !== 'JOURNEYS_IMAGES' && existsSync(dir) && !ours(dir))
+    throw new Error(`refusing: ${what} ${dir} exists and isn't a journeys run's (no ${MARK}); choose a new path or remove it yourself`);
 }
 
 /** The installed CLI, as a user types it, always with the run's environment (its own socket, never the user's). */

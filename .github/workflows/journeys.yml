@@ -108,6 +108,9 @@ jobs:
           ls -l "$JOURNEYS_DIST"
       - run: npm ci
         working-directory: journeys
+      # the guard first: a run only ever wipes folders it made (owned.ts), never the user's own
+      - run: node --test --experimental-strip-types owned.test.ts
+        working-directory: journeys
       - run: xvfb-run -a npx playwright test --project ${{ matrix.project }}
         working-directory: journeys
       - if: always()

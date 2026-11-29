@@ -7,29 +7,40 @@ import {chmodSync, existsSync, openSync, mkdirSync, readdirSync, readFileSync, r
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {APPS, bin, deps, dist, env, images, prefix, root, runtimeDir, sh} from './lib.ts';
+import {claim, ours, release} from './owned.ts';
 
 // a folder as it is (git's read-only packs too) in place of `to`
-const copy = (from: string, to: string) => execFileSync('sh', ['-c', 'chmod -R u+w "$2" 2>/dev/null; rm -rf "$2" && mkdir -p "$(dirname "$2")" && cp -a "$1" "$2"', '-', from, to]);
+// a folder's content as it is (git's read-only packs too) into `to`, which exists
+const copyInto = (from: string, to: string) => execFileSync('cp', ['-a', `${from}/.`, to]);
 
 /** Ends everything a run started, and nothing else: its paperboatd (by its own socket), its containers (in its own
- *  store), its processes (an app server, a station: their command lines name the run's folder), podman's pause
- *  process (in the run's XDG_RUNTIME_DIR), and the station files its processes left in /tmp/paperboat-runtime. */
+ *  store), its processes (an app server, a station, the Launcher: they carry the run's PAPERBOAT_HOME), podman's
+ *  pause process (in the run's XDG_RUNTIME_DIR), and the station files its processes left in /tmp/paperboat-runtime.
+ *  Only for a run's own folder (owned.ts): with anything else it does nothing. */
 export function endRun() {
+  if (!ours(root)) return;
   if (existsSync(bin) && existsSync(join(env.PAPERBOAT_RUNTIME_DIR, 'control.sock')))
     try { execFileSync(bin, ['daemon', 'stop'], {env, timeout: 30_000, stdio: 'ignore'}); } catch {}
-  try { execFileSync('podman', ['rm', '--all', '--force', '--time', '0'], {env, timeout: 60_000, stdio: 'ignore'}); } catch {}
-  const ours: number[] = [];
+  // its containers, in its own store; a run that ended without this leaves records podman can't rejoin ("unable to
+  // create a new pause process"): migrate drops that state, then they go
+  if (!existsSync(runtimeDir)) claim(runtimeDir, 'runtime dir');  // podman needs its runtime dir to be there
+  const rmAll = () => execFileSync('podman', ['rm', '--all', '--force', '--time', '0'], {env, timeout: 60_000, stdio: 'ignore'});
+  try { rmAll(); } catch {
+    try { execFileSync('podman', ['system', 'migrate'], {env, timeout: 60_000, stdio: 'ignore'}); rmAll(); } catch {}
+  }
+  const mine: number[] = [];
   for (const p of readdirSync('/proc').filter(d => /^\d+$/.test(d)).map(Number)) {
     if (p === process.pid) continue;
-    try { if (readFileSync(`/proc/${p}/cmdline`, 'utf8').includes(`${root}/`)) ours.push(p); } catch {}
+    // what the run started has its environment (an editor or `less` on one of its files doesn't)
+    try { if (readFileSync(`/proc/${p}/environ`, 'utf8').split('\0').includes(`PAPERBOAT_HOME=${env.PAPERBOAT_HOME}`)) mine.push(p); } catch {}
   }
   const pause = join(env.XDG_RUNTIME_DIR, 'libpod/tmp/pause.pid');
-  if (existsSync(pause)) ours.push(Number(readFileSync(pause, 'utf8')));
-  for (const p of ours) try { process.kill(p, 'SIGKILL'); } catch {}
-  rmSync(runtimeDir, {recursive: true, force: true});  // its pause process gone, nothing in it is mounted any more
+  if (existsSync(pause)) mine.push(Number(readFileSync(pause, 'utf8')));
+  for (const p of mine) try { process.kill(p, 'SIGKILL'); } catch {}
+  release(runtimeDir, 'runtime dir');  // its pause process gone, nothing in it is mounted any more
   const records = '/tmp/paperboat-runtime';
   for (const f of existsSync(records) ? readdirSync(records) : []) {
-    try { if (ours.includes(JSON.parse(readFileSync(join(records, f), 'utf8')).pid)) rmSync(join(records, f)); } catch {}
+    try { if (mine.includes(JSON.parse(readFileSync(join(records, f), 'utf8')).pid)) rmSync(join(records, f)); } catch {}
   }
 }
 
@@ -37,9 +48,8 @@ export default async function setup() {
   // JOURNEYS_REUSE=1: the last run's install as it is (writing a journey); its paperboatd starts on demand
   if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) return;
   endRun();  // the last run's, if it didn't end
-  try { rmSync(root, {recursive: true, force: true}); } catch { execFileSync('podman', ['unshare', 'rm', '-rf', root]); }
-  rmSync(runtimeDir, {recursive: true, force: true});
-  mkdirSync(runtimeDir, {recursive: true, mode: 0o700});
+  claim(root, 'JOURNEYS_ROOT');  // a new folder, or the last run's own: nothing else is wiped
+  claim(runtimeDir, 'runtime dir');
   for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub']) mkdirSync(join(root, d), {recursive: true});
   const files = readdirSync(dist);
   const rpms = files.filter(f => /^paperboat-(cli|devel|launcher)-.*\.rpm$/.test(f));
@@ -75,10 +85,24 @@ export default async function setup() {
   for (const s of stubs) writeFileSync(join(root, 'stub', s), s);
   release('paperboat', 'v99.0.0', stubs.map(name => ({name, path: join(root, 'stub', name)})));
   writeFileSync(join(root, 'home/config.toml'), 'channel = "beta"\n');
-  if (existsSync(deps)) (copy(deps, join(root, 'home/state/deps')), writeFileSync(join(root, 'warm'), ''));
+  if (existsSync(deps) && ours(deps)) {
+    mkdirSync(join(root, 'home/state/deps'), {recursive: true});
+    copyInto(deps, join(root, 'home/state/deps'));
+    writeFileSync(join(root, 'warm'), '');
+  }
   // its own XDG_RUNTIME_DIR has no systemd user session: cgroupfs and a file for events, not systemd and the journal
   writeFileSync(join(root, 'xdg/config/containers/containers.conf'), '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n');
-  writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${images}"\nrunroot = "${join(root, 'podman')}"\n`);
+  // the run's containers in a store of its own, in the run's folder and gone with it; the runtimes' pinned images in a
+  // store kept between runs, which the run only reads (nothing ever runs there, so nothing stale is left in it)
+  writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${join(root, 'storage')}"\n` +
+    `runroot = "${join(root, 'podman')}"\n[storage.options]\nadditionalimagestores = ["${images}"]\n`);
+  writeFileSync(join(root, 'images.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${images}"\nrunroot = "${join(root, 'podman-images')}"\n`);
+  const runtimes = join(prefix, 'usr/share/paperboat/runtimes');
+  for (const rt of readdirSync(runtimes)) {
+    const toml = readFileSync(join(runtimes, rt, 'runtime.toml'), 'utf8');
+    const ref = /^ref\s*=\s*"([^"]+)"/m.exec(toml)?.[1], digest = /^digest\s*=\s*"([^"]+)"/m.exec(toml)?.[1];
+    if (ref && digest) execFileSync('podman', ['pull', '-q', `${ref.split(':')[0]}@${digest}`], {env: {...env, CONTAINERS_STORAGE_CONF: join(root, 'images.conf')}, stdio: 'ignore', timeout: 1_800_000});
+  }
 
   // a fresh paperboatd on this run's socket, then the apps (each pulls its runtimes' pinned images)
   console.log(sh(['--version']).trim(), '·', JSON.stringify(apps));
@@ -93,6 +117,6 @@ export default async function setup() {
     try { process.kill(-events.pid!); } catch {}
     for (const app of Object.keys(apps)) try { sh(['app', 'stop', app]); } catch {}
     endRun();
-    if (existsSync(join(root, 'home/state/deps'))) copy(join(root, 'home/state/deps'), deps);
+    if (existsSync(join(root, 'home/state/deps'))) copyInto(join(root, 'home/state/deps'), claim(deps, 'JOURNEYS_DEPS'));
   };
 }

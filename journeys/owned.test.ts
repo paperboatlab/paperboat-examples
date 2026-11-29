@@ -1,0 +1,74 @@
+// Self-test of owned.ts: on the user's own folders (the ones a wrong JOURNEYS_ROOT could name) claim() and release()
+// refuse, and nothing in them changes; on a folder of its own a run creates, re-claims and releases it.
+//   node --test --experimental-strip-types owned.test.ts
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {homedir, tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+import {claim, MARK, ours, release} from './owned.ts';
+
+const home = homedir(), uid = process.getuid?.() ?? 0;
+const theirs = [
+  join(home, '.local/share/paperboat'), join(home, '.local/share'), join(home, '.config'), `/run/user/${uid}`,
+  `/run/user/${uid}/paperboat`, join(home, 'Projects'), home, '/', '/tmp', join(home, '.cache'), join(home, '.local'),
+  join(home, '.local/share/paperboat/state'), join(home, '.local/share/containers'), join(home, '.local/share/containers/storage'),
+  '/home',
+];
+/** What is there: the folder's own entries and their times, enough to see a deletion or a new marker. */
+const snapshot = (d: string) => {
+  if (!existsSync(d)) return 'absent';
+  try { return readdirSync(d).sort().map(n => { try { return `${n}:${statSync(join(d, n)).mtimeMs}`; } catch { return n; } }).join('\n'); }
+  catch { return 'unreadable'; }
+};
+
+for (const d of theirs) {
+  test(`refuses ${d} and leaves it as it is`, () => {
+    const before = snapshot(d);
+    assert.throws(() => claim(d), /refusing/);
+    assert.equal(snapshot(d), before);
+    try { release(d); } catch (e) { assert.match(String(e), /refusing/); }  // a refusal or a no-op, never a deletion
+    assert.equal(snapshot(d), before);
+    assert.equal(existsSync(join(d, MARK)), false);
+  });
+}
+
+test('an existing folder without the marker is refused and kept', () => {
+  const parent = mkdtempSync(join(tmpdir(), 'owned-test-'));
+  try {
+    const d = join(parent, 'someone-elses');
+    mkdirSync(d);
+    writeFileSync(join(d, 'keep.txt'), 'keep');
+    assert.throws(() => claim(d), /isn't a journeys run's/);
+    release(d);
+    assert.equal(existsSync(join(d, 'keep.txt')), true);
+  } finally { rmSync(parent, {recursive: true, force: true}); }
+});
+
+test("a run's own folder: made and marked, wiped when claimed again, deleted when released", () => {
+  const parent = mkdtempSync(join(tmpdir(), 'owned-test-'));
+  try {
+    const d = join(parent, 'run');
+    claim(d);
+    assert.equal(ours(d), true);
+    writeFileSync(join(d, 'old.txt'), 'old');
+    claim(d);
+    assert.equal(existsSync(join(d, 'old.txt')), false);
+    assert.equal(ours(d), true);
+    release(d);
+    assert.equal(existsSync(d), false);
+  } finally { rmSync(parent, {recursive: true, force: true}); }
+});
+
+// lib.ts, as every run imports it, refuses each of those as JOURNEYS_ROOT before anything runs
+for (const d of [join(home, '.local/share/paperboat'), join(home, '.local/share'), join(home, '.config'), `/run/user/${uid}`, join(home, 'Projects')]) {
+  test(`a run with JOURNEYS_ROOT=${d} is refused`, () => {
+    const before = snapshot(d);
+    const r = spawnSync(process.execPath, ['--experimental-strip-types', '-e', "import('./lib.ts')"],
+      {cwd: new URL('.', import.meta.url).pathname, env: {...process.env, JOURNEYS_ROOT: d}, encoding: 'utf8'});
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /refusing/);
+    assert.equal(snapshot(d), before);
+  });
+}
