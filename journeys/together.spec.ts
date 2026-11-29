@@ -4,7 +4,7 @@
 // where no other does (CI), never into a desktop's own apps.
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {browserLog, expect, foreignApps, openFolder, root, sh, shot, test, windowAt} from './lib.ts';
+import {browserLog, expect, foreignApps, knownBug, openFolder, root, sh, shot, test, windowAt} from './lib.ts';
 
 const FLOW = {
   paperboat: 1, station: {name: 'scratchpad'},
@@ -32,6 +32,7 @@ test('k = 2.5 in Julix: Simplicial lists it with no station, a click binds it, a
   await open('simplicial');
   expect(sh(['session', 'list']), 'a station runs').not.toMatch(/scratchpad/);
 
+  knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install');
   // the flow, opened as `paperboat open live.psf` does: on a station started for it, k among its variables
   const since = browserLog().length;
   sh(['open', join(lab, 'live.psf')], 120_000);

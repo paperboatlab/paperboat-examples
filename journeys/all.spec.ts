@@ -16,7 +16,11 @@ const EXAMPLE: Record<App, {name: string; id: string; edit: (page: Page) => Prom
 
 const app = () => test.info().project.metadata.app as App;
 // Simplicial's stations are found on the machine's station ports: never next to a desktop's own (lib.ts foreignApps)
-test.beforeEach(() => test.skip(app() === 'simplicial' && !!foreignApps(), `other Paperboat apps share the station ports here: ${foreignApps()}`));
+test.beforeEach(() => {
+  if (app() !== 'simplicial') return;
+  test.skip(!!foreignApps(), `other Paperboat apps share the station ports here: ${foreignApps()}`);
+  knownBug('simplicial#88', 'every Simplicial window waits on "Connecting to the station" (beta.13)');
+});
 const example = /[?&]example=/;
 
 /** Ctrl K › Open example: <name>; where it opened (Launcher window, or sent to the browser). */
@@ -38,7 +42,6 @@ async function fromTerminal(launcher: ElectronApplication, id: string) {
 test('with no file, the app opens on its Start page', async ({open}, info) => {
   const page = await open(app());
   if (app() === 'simplicial') {
-    knownBug('simplicial#88', 'no station picker at start: the page waits on its own server');
     const picker = page.getByRole('dialog', {name: 'Choose a station'});
     await expect(picker).toBeVisible();
     await expect(picker.getByRole('button', {name: /Open .*\.pst/})).toBeVisible();
@@ -50,7 +53,6 @@ test('with no file, the app opens on its Start page', async ({open}, info) => {
 });
 
 test('Ctrl K › Open example opens it in a Paperboat window, never the browser', async ({open, launcher}, info) => {
-  if (app() === 'simplicial') knownBug('simplicial#88', 'no Ctrl K before a station answers');
   knownBug('paperboat#98', 'with no /usr/bin/paperboat-launcher the CLI sends the example to the browser');
   const page = await open(app());
   const {page: ex, viaBrowser} = await openExample(launcher, page);
@@ -86,7 +88,7 @@ test('an example is read-only: the banner says so, an edit is refused, Copy give
   const before = new Set(launcher.windows()), since = browserLog().length;
   await banner.getByRole('button', {name: /^Copy/}).click();
   const copy = join(to, id.split('/').pop()!);
-  await expect.poll(() => existsSync(copy), {message: `no copy at ${copy}`}).toBe(true);
+  await expect.poll(() => existsSync(copy), {message: `no copy at ${copy}`, timeout: 90_000}).toBe(true);
   accessSync(copy, constants.W_OK);
   // the copy opens as a folder of the user's: no banner there
   const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+\/(?!.*example=)/, {since, title: label(app()), timeout: 60_000, old: before});

@@ -13,7 +13,10 @@ const FILE: Partial<Record<App, {name: string; text: string; edit: (page: Page) 
   // a note in Live, as it opens: the editor is as tall as the note, and the note scrolls
   malachite: {name: 'note.md', text: `# A note\n\nx = 1\n\n${more.join('\n\n')}\n`, edit: p => p.getByRole('treeitem', {name: /note\.md/}).click()},
   articula: {name: 'A.mo', text: `model A\n  Real x;\n${more.map(l => `  Real ${l.split(' ')[0]};`).join('\n')}\nequation\n  x = 1;\n${more.map(l => `  ${l};`).join('\n')}\nend A;\n`, edit: async p => {
-    await p.getByRole('treeitem').filter({hasText: 'A'}).first().dblclick();
+    await expect(async () => {  // a double click opens it, once the class list has loaded behind the row
+      await p.getByRole('treeitem').filter({hasText: 'A'}).first().dblclick();
+      await expect(p.getByText('No model open')).toHaveCount(0, {timeout: 3_000});
+    }).toPass({timeout: 120_000});
     await p.getByRole('menubar').getByRole('menuitem', {name: 'View', exact: true}).click();
     await p.getByRole('menuitemcheckbox', {name: 'Text', exact: true}).click();
   }},

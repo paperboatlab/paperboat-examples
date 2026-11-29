@@ -10,7 +10,11 @@ test('a model: Check says it is balanced, and Export station makes a .pst', asyn
   mkdirSync(dir, {recursive: true});
   cpSync(join(examples, 'modelica/01-decay/Decay.mo'), join(dir, 'Decay.mo'));
   const page = await openFolder(launcher, await open('articula'), dir);
-  await page.getByRole('treeitem').filter({hasText: 'Decay'}).first().dblclick();
+  // a double click opens it, once the class list has loaded behind the row
+  await expect(async () => {
+    await page.getByRole('treeitem').filter({hasText: 'Decay'}).first().dblclick();
+    await expect(page.getByText('No model open')).toHaveCount(0, {timeout: 3_000});
+  }).toPass({timeout: 120_000});
 
   await page.getByRole('button', {name: 'Check', exact: true}).click();
   await expect(page.getByText(/balanced · 1 \/ 1 equations/)).toBeVisible({timeout: 300_000});

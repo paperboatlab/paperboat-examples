@@ -66,8 +66,6 @@ jobs:
         project: ${{ fromJSON(needs.plan.outputs.projects) }}
     env:
       JOURNEYS_DIST: ${{ github.workspace }}/dist
-      JOURNEYS_ROOT: ${{ github.workspace }}/../journeys-run   # off the checkout: an example's folder is read-only to the apps
-      JOURNEYS_DEPS: ${{ github.workspace }}/../journeys-deps
       JOURNEYS_PREFIX: /                                         # the rpms' files where rpm puts them, /opt/paperboat-launcher too
       JOURNEYS_APPS: ${{ matrix.project == 'together' && 'simplicial julix' || matrix.project == 'launcher' && 'none' || matrix.project }}
       GH_TOKEN: ${{ github.token }}
@@ -76,6 +74,8 @@ jobs:
         with:
           repository: paperboatlab/paperboat-examples   # a caller's run checks out dev (inputs.ref), not its own repository
           ref: ${{ inputs.ref }}
+      # off the checkout (an example's folder is read-only to the apps): the run, and the package folders kept between runs
+      - run: echo "JOURNEYS_ROOT=$RUNNER_TEMP/journeys-run" >> "$GITHUB_ENV" && echo "JOURNEYS_DEPS=$RUNNER_TEMP/journeys-deps" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm2cpio cpio xvfb podman
@@ -86,19 +86,16 @@ jobs:
         with: { pattern: "${{ inputs.artifacts }}", path: own, merge-multiple: true }
       - if: inputs.artifacts
         run: |
-          for f in own/*; do
-            case $(basename "$f") in
-              paperboat-*.rpm) rm -f "$JOURNEYS_DIST"/$(basename "$f" | sed 's/-[0-9].*//')-[0-9]*.rpm ;;
-              *.tar.gz) rm -f "$JOURNEYS_DIST"/$(basename "$f" | sed 's/-[0-9].*//')-[0-9]*.tar.gz ;;
-              *) continue ;;
-            esac
+          for f in own/*.rpm own/*.tar.gz; do  # each replaces the fetched one of its package (paperboat-cli, julix, …)
+            [ -e "$f" ] || continue
+            n=$(basename "$f") && rm -f "$JOURNEYS_DIST/${n%%-[0-9]*}"-[0-9]*
             cp "$f" "$JOURNEYS_DIST"/
           done
           ls -l "$JOURNEYS_DIST"
       # the runtimes' package folders (Julia's precompiled JulixPlot) of earlier runs, keyed by the Manifests they hold
       - uses: actions/cache/restore@v4
         with:
-          path: ${{ env.JOURNEYS_DEPS }}
+          path: ${{ runner.temp }}/journeys-deps
           key: journeys-deps-${{ matrix.project }}-${{ hashFiles('julix/03-julixplot/Manifest.toml') }}
           restore-keys: journeys-deps-${{ matrix.project }}-
       - run: npm ci
@@ -108,7 +105,7 @@ jobs:
       - if: always()
         uses: actions/cache/save@v4
         with:
-          path: ${{ env.JOURNEYS_DEPS }}
+          path: ${{ runner.temp }}/journeys-deps
           key: journeys-deps-${{ matrix.project }}-${{ hashFiles('julix/03-julixplot/Manifest.toml') }}-${{ github.run_id }}
       - if: always()
         uses: actions/upload-artifact@v4
@@ -118,4 +115,6 @@ jobs:
             journeys/shots
             journeys/report
             journeys/test-results
+            ${{ runner.temp }}/journeys-run/run/*.log
+            ${{ runner.temp }}/journeys-run/run/sessions/*.log
           retention-days: 14
