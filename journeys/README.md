@@ -1,0 +1,54 @@
+# Journeys
+
+Small, user-shaped walks through the **release builds**, as a user installs them: no beta is published until they
+pass. Each app's release workflow and paperboat's package workflow call
+[`journeys.yml`](../.github/workflows/journeys.yml) with the release's own files before they upload it; it also runs
+nightly against the newest betas, and on demand with versions.
+
+| Project | Journeys |
+| --- | --- |
+| every app | no file: the Start page (Simplicial: the station picker, with Open .pst); Ctrl K › Open example: in a Paperboat window, read-only, an edit refused, Copy gives a folder of your own; Settings: every dropdown has a chevron and opens a menu |
+| `julix`, `malachite`, `articula` | Settings › Editor › Keys › Vim: the mode line one row and over no code (a note: at its pane's foot, the end scrolls clear), insert mode, `:w` saves; Edit › Editor keys |
+| `julix` | a folder's Julia session ready shortly after it opens, the first figure |
+| `malachite` | a Python cell runs; a Julia cell runs and a JulixPlot figure renders (skipped on CI runners: malachite#93) |
+| `articula` | Check a model, Export station makes a .pst |
+| `together` | k = 2.5 in Julix shows in Simplicial with no station (Variables › From Julix); a flow opened on a station lists k in its variable dropdown, a mouse click binds it, a run uses it |
+| `launcher` | the Toolkits page; Check for updates, and Update now runs the installer (a stub) |
+
+A journey that fails because of a known bug is marked `knownBug(issue, why, {app: lastVersionWithTheBug})`, just
+before the step that shows it: on those builds it must fail there, and any newer build must pass. A release that
+carries the fix is never held back by the mark, and the nightly run against older betas stays green.
+
+## Run
+
+Needs Node 22, `rpm2cpio`, podman and an X display (`xvfb-run`). From this folder:
+
+```sh
+npm ci
+./fetch.sh .run/dist                       # the newest releases; or julix=0.1.0-beta.13 paperboat=0.2.0-beta.12 …
+xvfb-run -a npx playwright test --project julix
+```
+
+Simplicial's stations and Julix's sharing meet in `/tmp/paperboat-runtime` and on ports 51301–51312 for every
+Paperboat on the machine (the apps fix that path). Where another Paperboat runs Simplicial, the `simplicial` and
+`together` journeys fail, saying so, rather than reach into it; `JOURNEYS_SKIP=simplicial,together` leaves them out
+of a local run (never in CI, where nothing else runs). A skip is never decided by what else runs.
+
+`setup.ts` installs everything into a run folder of its own (`~/.cache/paperboat-journeys`, `JOURNEYS_ROOT`): the
+rpms' files (no scriptlets), each app with `paperboat app install` from its tarball through a GitHub of files, an
+empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with a store (images
+and containers), run root and `XDG_RUNTIME_DIR` of the run's own, gone with it (the pinned images are pulled each run). `lib.ts` refuses to run when any of these is the user's own.
+Each project starts as a new user (no recents, hubs, app settings or page storage). The run ends what it started and
+nothing else: its paperboatd by its own socket, its containers, the processes whose command line names its folder,
+and their station files in `/tmp/paperboat-runtime`. A desktop's own Paperboat, daemon and containers are never touched.
+
+A run only ever deletes folders a run made: `JOURNEYS_ROOT`, its runtime dir and `JOURNEYS_DEPS` get a
+`.paperboat-journeys` marker when a run creates them (`owned.ts`). An existing folder without it is refused, and so is
+any folder that is, holds or sits inside your home's own (`~/.local/share/paperboat`, `~/.config`, `/run/user/UID`…).
+`owned.test.ts` tries those and checks that nothing changes (`node --test --experimental-strip-types owned.test.ts`).
+`JOURNEYS_REUSE=1` (writing a journey) skips setup and teardown: the last run's paperboatd, stations and podman's
+pause process stay until the next full run ends them.
+
+Each journey leaves a screenshot in `shots/` and in the HTML report (`report/`). The only network is the release
+downloads, the runtimes' images (pinned by digest in each `runtime.toml`) and, on a first run, the Julia packages
+the JulixPlot example's Manifest pins; the package folders are kept between local runs (`JOURNEYS_DEPS`); CI runs cold, as a release does.

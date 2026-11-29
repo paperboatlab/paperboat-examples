@@ -1,0 +1,78 @@
+// Simplicial and Julix together: k = 2.5 typed in Julix shows in Simplicial with no station running (From Julix: without
+// a station a flow's blocks are unknown, so nothing binds); a flow on a station lists k in its variable dropdown, a
+// mouse click binds it, and a run uses it.
+// Both apps find each other through /tmp/paperboat-runtime, shared by every Paperboat on the machine: with another
+// Paperboat's apps there, these fail saying so (or are left out with JOURNEYS_SKIP=together), never reach into them.
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import type {ElectronApplication, Page, TestInfo} from '@playwright/test';
+import {browserLog, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, windowAt, type App} from './lib.ts';
+
+const FLOW = {
+  paperboat: 1, station: {name: 'scratchpad'},
+  flow: {nodes: [{id: 'c1', type: 'constant', params: {}, pos: [0, 0]}, {id: 'd1', type: 'display', params: {}, pos: [200, 0]}],
+    edges: [{from: ['c1', 'y'], to: ['d1', 'in']}]},
+  run: {duration: 0.2},
+};
+
+/** Julix with k = 2.5 in its console, on the flow's folder; then Simplicial on that folder, as `paperboat app open
+ *  simplicial <folder>` opens it. */
+async function julixThenSimplicial(launcher: ElectronApplication, open: (app: App) => Promise<Page>, info: TestInfo) {
+  needsMachineToItself();
+  const lab = join(root, 'work', 'together');
+  mkdirSync(lab, {recursive: true});
+  writeFileSync(join(lab, 'live.psf'), `${JSON.stringify(FLOW, null, 2)}\n`);
+  const julix = await openFolder(launcher, await open('julix'), lab);
+  const input = julix.getByRole('textbox', {name: 'Julia expression'});
+  await input.fill('k = 2.5');
+  await input.press('Enter');
+  // a new folder's first Julia session installs JulixPlot first (minutes when the package folder is cold)
+  await expect(julix.getByRole('region', {name: 'Workspace'})).toContainText('2.5', {timeout: 600_000});
+  await shot(julix, info, 'julix');
+  return lab;
+}
+
+/** c1's value field, ↓ for its list of variables, k picked by mouse: bound. */
+async function bindK(page: Page, info: TestInfo) {
+  await page.locator('.react-flow__node[data-id="c1"] .plate').dblclick();
+  const field = page.locator('.react-flow__node[data-id="c1"] [aria-label="value"]');
+  await field.click();
+  await page.keyboard.press('ArrowDown');
+  const k = page.locator('.param-hint').filter({has: page.locator('b', {hasText: /^k$/})});
+  await expect(k).toBeVisible({timeout: 60_000});
+  await shot(page, info, 'dropdown');
+  await k.click();  // by mouse
+  await expect(field).toHaveValue('k');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+}
+
+test('k = 2.5 in Julix shows in Simplicial with no station running', async ({open, launcher}, info) => {
+  test.setTimeout(900_000);
+  const lab = await julixThenSimplicial(launcher, open, info);
+  const since = browserLog().length;
+  sh(['app', 'open', 'simplicial', lab], 60_000);
+  const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
+  expect(sh(['session', 'list']), 'a station runs').not.toMatch(/scratchpad/);
+  // the flow without a station: what its splash's "Open without a station" opens
+  await page.goto(new URL('/?open=:live.psf&nostation=1', page.url()).href);
+  // without a station a flow's blocks are unknown (no params to bind): k is listed From Julix, read-only
+  const fromJulix = page.locator('.var-group[aria-label="From Julix"]');
+  await expect(fromJulix).toContainText('k', {timeout: 60_000});
+  await expect(fromJulix).toContainText('2.5');
+  await shot(page, info);
+});
+
+test('a flow opened on a station lists Julix\'s k in its variable dropdown, a mouse click binds it, a run uses it', async ({open, launcher}, info) => {
+  test.setTimeout(900_000);
+  const lab = await julixThenSimplicial(launcher, open, info);
+  const since = browserLog().length;
+  knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install');
+  sh(['open', join(lab, 'live.psf')], 120_000);
+  const {page} = await windowAt(launcher, /[?&](open|station)=/, {since, title: 'Simplicial', timeout: 120_000});
+  await bindK(page, info);
+  await page.keyboard.press('r');
+  await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
+  await expect(page.locator('.display output')).toHaveText('2.5');
+  await shot(page, info);
+});

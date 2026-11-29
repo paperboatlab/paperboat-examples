@@ -1,0 +1,30 @@
+// The Launcher: the Toolkits page renders, and Check for updates shows its toast; Update now runs the installer (a
+// stub that records what it was asked: lib.ts) on the release's packages.
+import {existsSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {expect, home, root, shot, test} from './lib.ts';
+
+test('Toolkits: the page lists the toolkits', async ({launcher}, info) => {
+  const page = home(launcher);
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.getByRole('navigation', {name: 'Launcher pages'}).getByRole('button', {name: 'Toolkits'}).click();
+  const toolkits = page.getByRole('region', {name: 'Toolkits'});
+  await expect(toolkits).toBeVisible();
+  for (const t of ['control', 'optimization', 'opencv']) await expect(toolkits.getByText(t, {exact: false}).first()).toBeVisible();
+  await shot(page, info);
+});
+
+test('Check for updates: the toast says what is out, and Update now runs the installer', async ({launcher}, info) => {
+  const page = home(launcher);
+  await page.setViewportSize({width: 1280, height: 800});
+  await page.keyboard.press('Alt+1');  // Apps: the version and Check for updates in its head
+  await page.getByRole('button', {name: 'Check for updates'}).click();
+  const toast = page.locator('.toast').last();
+  await expect(toast).toContainText('Paperboat 99.0.0 is out');
+  await shot(page, info, 'check');
+  await toast.getByRole('button', {name: 'Update now'}).click();
+  await expect(toast).toContainText('Paperboat 99.0.0 is installed', {timeout: 60_000});
+  const log = join(root, 'installer.log');
+  expect(existsSync(log) && readFileSync(log, 'utf8'), 'the installer was not run').toMatch(/install -y .*paperboat-cli-99\.0\.0/);
+  await shot(page, info);
+});

@@ -17,6 +17,7 @@ hubs/         hubs that use every app (furuta-lab)
 legacy/       the nine stations from before the curriculum, kept for reference; not tested
 golden.py     the golden harness; its manifest, example.toml, is in docs/golden.md
 tools/        helpers the checks run
+journeys/     user journeys against the release builds, run before each release is published
 ```
 
 Each example's `example.toml` names the app it opens in, its display name and a one-line
@@ -38,6 +39,7 @@ next to this one (or `$SIMPLICIAL_DIR`); a check whose tools are missing is skip
 | Check | What it runs | `dev` |
 | --- | --- | --- |
 | Golden | `golden.py` over each group, on Linux | [![golden](https://github.com/paperboatlab/paperboat-examples/actions/workflows/golden.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/paperboat-examples/actions/workflows/golden.yml?query=branch%3Adev) |
+| Journeys | [`journeys/`](journeys/README.md) on the newest betas, nightly; each release runs it first | [![journeys](https://github.com/paperboatlab/paperboat-examples/actions/workflows/journeys.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/paperboat-examples/actions/workflows/journeys.yml?query=branch%3Adev) |
 
 ## Licence
 
