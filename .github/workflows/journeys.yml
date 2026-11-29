@@ -114,9 +114,6 @@ jobs:
         working-directory: journeys
       - run: xvfb-run -a npx playwright test --project ${{ matrix.project }}
         working-directory: journeys
-      - if: always() && matrix.project == 'malachite'  # TEMPORARY (malachite#93): Malachite's Julia leases by hand
-        run: JOURNEYS_REUSE=1 node --experimental-strip-types diag-julia.ts || true
-        working-directory: journeys
       - if: success()  # a failed run's package folders may be half installed
         uses: actions/cache/save@v4
         with:

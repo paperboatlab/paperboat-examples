@@ -25,7 +25,8 @@ async function julixThenSimplicial(launcher: ElectronApplication, open: (app: Ap
   const input = julix.getByRole('textbox', {name: 'Julia expression'});
   await input.fill('k = 2.5');
   await input.press('Enter');
-  await expect(julix.getByRole('region', {name: 'Workspace'})).toContainText('2.5', {timeout: 300_000});
+  // a new folder's first Julia session installs JulixPlot first (minutes when the package folder is cold)
+  await expect(julix.getByRole('region', {name: 'Workspace'})).toContainText('2.5', {timeout: 600_000});
   await shot(julix, info, 'julix');
   return lab;
 }
@@ -46,7 +47,7 @@ async function bindK(page: Page, info: TestInfo) {
 }
 
 test('k = 2.5 in Julix shows in Simplicial with no station running, and a mouse click binds it', async ({open, launcher}, info) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   const since = browserLog().length;
   sh(['app', 'open', 'simplicial', lab], 60_000);
@@ -60,7 +61,7 @@ test('k = 2.5 in Julix shows in Simplicial with no station running, and a mouse 
 });
 
 test('a flow opened on a station runs with Julix\'s k', async ({open, launcher}, info) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   const since = browserLog().length;
   knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install');

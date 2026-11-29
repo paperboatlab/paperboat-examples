@@ -8,15 +8,16 @@ nightly against the newest betas, and on demand with versions.
 | Project | Journeys |
 | --- | --- |
 | every app | no file: the Start page (Simplicial: the station picker, with Open .pst); Ctrl K › Open example: in a Paperboat window, read-only, an edit refused, Copy gives a folder of your own; Settings: every dropdown has a chevron and opens a menu |
-| `julix`, `malachite`, `articula` | Settings › Editor › Keys › Vim: the mode line one row under the code, `i` inserts, `:w` saves; Edit › Editor keys |
+| `julix`, `malachite`, `articula` | Settings › Editor › Keys › Vim: the mode line one row and over no code (a note: at its pane's foot, the end scrolls clear), insert mode, `:w` saves; Edit › Editor keys |
 | `julix` | a folder's Julia session ready shortly after it opens, the first figure |
 | `malachite` | a Python and a Julia cell run, a JulixPlot figure renders |
 | `articula` | Check a model, Export station makes a .pst |
-| `together` | k = 2.5 in Julix reaches Simplicial with no station; a click binds it; a run uses it |
+| `together` | k = 2.5 in Julix shows in Simplicial's variable dropdown with no station, a mouse click binds it; a flow opened on a station runs with it |
 | `launcher` | the Toolkits page; Check for updates, and Update now runs the installer (a stub) |
 
-A journey that fails today because of an open bug is marked with `knownBug(issue)`: it runs, must fail, and turns
-the run red once it passes, so the mark goes when the fix lands.
+A journey that fails because of a known bug is marked `knownBug(issue, why, {app: lastVersionWithTheBug})`, just
+before the step that shows it: on those builds it must fail there, and any newer build must pass. A release that
+carries the fix is never held back by the mark, and the nightly run against older betas stays green.
 
 ## Run
 
@@ -28,11 +29,18 @@ npm ci
 xvfb-run -a npx playwright test --project julix
 ```
 
+Simplicial's stations and Julix's sharing meet in `/tmp/paperboat-runtime` and on ports 51301–51312 for every
+Paperboat on the machine (the apps fix that path). Where another Paperboat runs Simplicial, the `simplicial` and
+`together` journeys fail, saying so, rather than reach into it; `JOURNEYS_SKIP=simplicial,together` leaves them out
+of a local run (never in CI, where nothing else runs). A skip is never decided by what else runs.
+
 `setup.ts` installs everything into a run folder of its own (`~/.cache/paperboat-journeys`, `JOURNEYS_ROOT`): the
 rpms' files (no scriptlets), each app with `paperboat app install` from its tarball through a GitHub of files, an
-empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket, podman with its own image store. A desktop's own
-Paperboat, daemon and containers are never touched; `simplicial` and `together` skip where other Paperboat apps run,
-since Simplicial's stations and Julix's sharing meet in `/tmp/paperboat-runtime` for the whole machine.
+empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with its own store,
+run root and `XDG_RUNTIME_DIR` (its own pause process). `lib.ts` refuses to run when any of these is the user's own.
+Each project starts as a new user (no recents, hubs, app settings or page storage). The run ends what it started and
+nothing else: its paperboatd by its own socket, its containers, the processes whose command line names its folder,
+and their station files in `/tmp/paperboat-runtime`. A desktop's own Paperboat, daemon and containers are never touched.
 
 Each journey leaves a screenshot in `shots/` and in the HTML report (`report/`). The only network is the release
 downloads, the runtimes' images (pinned by digest in each `runtime.toml`) and, on a first run, the Julia packages
