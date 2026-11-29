@@ -6,7 +6,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {ElectronApplication, Page, TestInfo} from '@playwright/test';
-import {browserLog, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, windowAt, type App} from './lib.ts';
+import {atMost, browserLog, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, versionOf, windowAt, type App} from './lib.ts';
 
 const FLOW = {
   paperboat: 1, station: {name: 'scratchpad'},
@@ -56,6 +56,11 @@ test('k = 2.5 in Julix shows in Simplicial with no station running', async ({ope
   expect(sh(['session', 'list']), 'a station runs').not.toMatch(/scratchpad/);
   // the flow without a station: what its splash's "Open without a station" opens
   await page.goto(new URL('/?open=:live.psf&nostation=1', page.url()).href);
+  // a Simplicial before simplicial#97 keeps its records in /tmp/paperboat-runtime only, and a Julix after it (julix#66)
+  // reads that dir only without a runtime dir of its own, which the journeys give every app (a desktop has none, so
+  // the pair meets there). The same Julix and a Simplicial with #97 meet in the runtime dir.
+  if (!atMost(versionOf('julix'), '0.1.0-beta.14'))
+    knownBug('simplicial#97', 'a Julix after julix#66 reads no /tmp records with its own PAPERBOAT_RUNTIME_DIR', {simplicial: '0.1.0-beta.14'});
   // without a station a flow's blocks are unknown (no params to bind): k is listed From Julix, read-only
   const fromJulix = page.locator('.var-group[aria-label="From Julix"]');
   await expect(fromJulix).toContainText('k', {timeout: 60_000});
