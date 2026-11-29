@@ -74,6 +74,8 @@ export default async function setup() {
   release('paperboat', 'v99.0.0', stubs.map(name => ({name, path: join(root, 'stub', name)})));
   writeFileSync(join(root, 'home/config.toml'), 'channel = "beta"\n');
   if (existsSync(deps)) (copy(deps, join(root, 'home/state/deps')), writeFileSync(join(root, 'warm'), ''));
+  // its own XDG_RUNTIME_DIR has no systemd user session: cgroupfs and a file for events, not systemd and the journal
+  writeFileSync(join(root, 'xdg/config/containers/containers.conf'), '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n');
   writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${images}"\nrunroot = "${join(root, 'podman')}"\n`);
 
   // a fresh paperboatd on this run's socket, then the apps (each pulls its runtimes' pinned images)
