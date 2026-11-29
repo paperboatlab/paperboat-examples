@@ -21,8 +21,15 @@ F_contact = max(0, k_w(z − z_w) + c_w(ż − ż_w))
 F_aero = ½·ρ·v²·C_L·A
 ```
 
-The Flow page is the **active pneumatic regulator**: a PI actuator holds the contact force in
-the 90–140 N window. The Station page shows the roof, articulated arm, contact strip, moving
+The head is a **Model**: its state $[z, \dot z]$ is what the run's solver integrates (Run › Run
+settings), the train's speed and distance being known functions of time. The Flow page is the
+**active pneumatic regulator**: a PI actuator, a digital controller sampled every clock step
+(1/60 s, a discrete block: simplicial#108), holds the contact force in the 90–140 N window. The
+Contact Probe, discrete too, counts the steps without contact and reports arcing.
+
+The method matters, not the tolerance: the regulator's 60 Hz samples bound every solver step. At
+29 s the contact force is 120.85 N on rk4 (rk45 at rtol 1e-10 agrees to 1e-3 N) and 133.4 N on
+Euler; rk45 at rtol 1e-1 and 1e-10 differ by under 1e-3 N. The Station page shows the roof, articulated arm, contact strip, moving
 wire/droppers and a force vector that turns green, amber or red.
 
 ### Bypass for arcing
@@ -64,7 +71,7 @@ paperboat run 10
 
 ```text
 10-train-pantograph-cpp/
-├── station.toml          # format = 0, port 51310, solver = rk4
+├── station.toml          # format = 0, port 51310
 ├── descriptor.toml       # station object, regulator graph, variables
 ├── CMakeLists.txt        # native C++ linking paperboat::core
 ├── main.cpp              # paperboat::main

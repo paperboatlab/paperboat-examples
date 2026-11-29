@@ -7,7 +7,7 @@ language = "cpp"
 run = "build/paperboat-cart-pole"
 port = 51302
 descriptor = "descriptor.toml"
-solver = "rk4"
+solver = "rk45"  # the cart-pole is a Model: Run settings › rtol changes its trace
 
 [test]
 golden = "expected.json"

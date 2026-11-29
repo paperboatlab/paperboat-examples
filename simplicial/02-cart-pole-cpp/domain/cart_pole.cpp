@@ -17,46 +17,43 @@ constexpr double kG = 9.81;                                  // m/s²
 constexpr double kCartW = 0.5, kCartH = 0.22, kCartD = 0.35; // m, machined cart dimensions
 constexpr double kPivotY = 0.02 + kCartH / 2;                // pivot axle height on the cart's top
 constexpr double kRailLimit = 1.5;                           // m, rail end stop travel bounds
+constexpr double kStopStiffness = 5000.0, kStopDamping = 68.0;  // N/m, N·s/m: the rubber stops
 
-class CartPole final : public paperboat::StationObject {
+// A Model (simplicial#108): the solver integrates its state [x, v, θ, ω] from these equations, so
+// the run's method and tolerances reach it (Run settings), and the PIDs around it, in continuous
+// form, are evaluated at the solver's minor steps.
+class CartPole final : public paperboat::Model {
  public:
   explicit CartPole(const Values& p)
-      : cart_mass_(get_or(p, "cart_mass")),
+      : Model({get_or(p, "x0"), 0.0, get_or(p, "theta0"), 0.0}),
+        cart_mass_(get_or(p, "cart_mass")),
         pole_mass_(get_or(p, "pole_mass")),
         half_length_(get_or(p, "pole_length") / 2),
-        max_force_(get_or(p, "max_force")),
-        x_(get_or(p, "x0")),
-        theta_(get_or(p, "theta0")),
-        last_force_(0.0) {}
+        max_force_(get_or(p, "max_force")) {}
 
-  Values read() const override { return {{"x", x_}, {"v", v_}, {"theta", theta_}, {"omega", omega_}}; }
+  Values read() const override { return {{"x", x()[0]}, {"v", x()[1]}, {"theta", x()[2]}, {"omega", x()[3]}}; }
 
-  void step(const Context& ctx, const Values& in) override {
+  paperboat::solve::State derivatives(double, const paperboat::solve::State& s, const Values& in) const override {
     const double force = std::clamp(get_or(in, "force"), -max_force_, max_force_);
     last_force_ = force;
+    const double pos = s[0], v = s[1], theta = s[2], omega = s[3];
+    // The rubber end stops at ±1.5 m: a stiff spring and damper while the cart presses into one
+    // (k 5000 N/m, ζ ≈ 0.46: it rebounds at about a fifth of its speed). No state jump: a Model on
+    // the run's solver has none, the solver steps through the contact.
+    double stop = 0.0;
+    if (const double in_stop = std::abs(pos) - kRailLimit; in_stop > 0)
+      stop = -std::copysign(kStopStiffness * in_stop, pos) - kStopDamping * v;
     const double total = cart_mass_ + pole_mass_;
-    const double sin = std::sin(theta_), cos = std::cos(theta_);
-    const double temp = (force + pole_mass_ * half_length_ * omega_ * omega_ * sin) / total;
+    const double sin = std::sin(theta), cos = std::cos(theta);
+    const double temp = (force + stop + pole_mass_ * half_length_ * omega * omega * sin) / total;
     const double alpha = (kG * sin - cos * temp) / (half_length_ * (4.0 / 3.0 - pole_mass_ * cos * cos / total));
     const double a = temp - pole_mass_ * half_length_ * alpha * cos / total;
-
-    v_ += a * ctx.dt;
-    x_ += v_ * ctx.dt;
-    omega_ += alpha * ctx.dt;
-    theta_ += omega_ * ctx.dt;
-
-    // Hard rubber stop boundaries at +/- 1.5 m
-    if (x_ < -kRailLimit) {
-      x_ = -kRailLimit;
-      if (v_ < 0.0) v_ = -0.2 * v_;
-    } else if (x_ > kRailLimit) {
-      x_ = kRailLimit;
-      if (v_ > 0.0) v_ = -0.2 * v_;
-    }
+    return {v, a, omega, alpha};
   }
 
   std::vector<Entity> entities(const std::string& id, double z) const override {
     const double l = 2 * half_length_;
+    const double x_ = x()[0], theta_ = x()[2];
     const double sin = std::sin(theta_), cos = std::cos(theta_);
     const bool show_force = std::abs(last_force_) > 0.5;
     const double force_arrow_len = std::min(std::abs(last_force_) * 0.025, 0.7);
@@ -103,8 +100,7 @@ class CartPole final : public paperboat::StationObject {
 
  private:
   double cart_mass_, pole_mass_, half_length_, max_force_;
-  double x_, v_ = 0.0, theta_, omega_ = 0.0;
-  double last_force_;
+  mutable double last_force_ = 0.0;  // the force at the last evaluation, for the scene's arrow
 };
 
 }  // namespace

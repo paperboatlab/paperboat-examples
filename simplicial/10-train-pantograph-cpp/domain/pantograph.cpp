@@ -35,63 +35,40 @@ double wire_height(double x) {
          0.004 * std::sin(2.0 * std::numbers::pi * x / 6.2);
 }
 
-// The head and its suspension, linked to the Flow through `force` (N).
-class Pantograph final : public StationObject {
+// The wire's slope along the track, d(wire_height)/dx.
+double wire_slope(double x) {
+  return 0.010 * 2.0 * std::numbers::pi / 18.0 * std::cos(2.0 * std::numbers::pi * x / 18.0) +
+         0.004 * 2.0 * std::numbers::pi / 6.2 * std::cos(2.0 * std::numbers::pi * x / 6.2);
+}
+
+// The head and its suspension, linked to the Flow through `force` (N): a Model (simplicial#108),
+// its state [z, vz] integrated by the run's solver. The train's speed and the distance it has run
+// are known functions of time (it accelerates to max_speed over 25 s), so they need no state.
+class Pantograph final : public paperboat::Model {
  public:
   explicit Pantograph(const Values& p)
-      : mass_(get_or(p, "mass", 12.0)),
+      : Model({wire_height(0.0) + get_or(p, "target_force", 108.0) / get_or(p, "wire_stiffness", 500.0), 0.0}),
+        mass_(get_or(p, "mass", 12.0)),
         stiffness_(get_or(p, "stiffness", 400.0)),
         damping_(get_or(p, "damping", 260.0)),
         wire_stiffness_(get_or(p, "wire_stiffness", 500.0)),
         wire_damping_(get_or(p, "wire_damping", 30.0)),
         base_(get_or(p, "base", 5.15)),
-        target_(get_or(p, "target_force", 108.0)),
         vmax_(get_or(p, "max_speed", 320.0) / 3.6),
-        aero_(get_or(p, "aero_lift", 0.020)),
-        z_(wire_height(0.0) + target_ / get_or(p, "wire_stiffness", 500.0)) {}
+        aero_(get_or(p, "aero_lift", 0.020)) {}
 
   Values read() const override {
-    return {{"contact", contact_}, {"speed", speed_ * 3.6}, {"z", z_}, {"wire", wire_},
-            {"uplift", uplift_}, {"losses", static_cast<double>(losses_)}, {"arcing", arcing_ ? 1.0 : 0.0},
-            {"in_window", contact_ >= 90.0 && contact_ <= 140.0 ? 1.0 : 0.0}};
+    const auto at = state_at(t_, x());
+    return {{"contact", at.contact}, {"speed", at.speed * 3.6}, {"z", x()[0]}, {"wire", at.wire},
+            {"uplift", at.uplift}, {"in_window", at.contact >= 90.0 && at.contact <= 140.0 ? 1.0 : 0.0}};
   }
 
-  void step(const Context& ctx, const Values& in) override {
-    const double dt = ctx.dt;
-    time_ += dt;
+  paperboat::solve::State derivatives(double t, const paperboat::solve::State& s, const Values& in) const override {
+    t_ = t;  // the latest time evaluated: read() and the scene show the state there
     const double actuator = std::clamp(get_or(in, "force", 150.0), 0.0, 700.0);
-    speed_ = std::min(vmax_, vmax_ * time_ / 25.0);
-    const double previous_wire = wire_;
-    wire_ = wire_height(distance_);
-    const double wire_speed = (wire_ - previous_wire) / std::max(dt, 1e-6);
-    const double gap = z_ - wire_;
-    contact_ = std::max(0.0, wire_stiffness_ * gap + wire_damping_ * (vz_ - wire_speed));
-    uplift_ = 0.5 * 1.2 * speed_ * speed_ * aero_;
-
-    const double acceleration =
-        (stiffness_ * (base_ - z_) - damping_ * vz_ + actuator + uplift_ - contact_) / mass_;
-    vz_ += acceleration * dt;
-    z_ += vz_ * dt;
-    distance_ += speed_ * dt;
-
-    const bool lost = contact_ < 20.0;
-    const bool over = contact_ > 200.0;
-    if (lost) {
-      if (!arcing_) {
-        ctx.log("ARCING: contact lost at " + std::to_string(speed_ * 3.6) + " km/h", "warn");
-        arcing_ = true;
-      }
-      ++losses_;
-    } else if (arcing_ && contact_ > 40.0) {
-      ctx.log("contact restored at " + std::to_string(speed_ * 3.6) + " km/h");
-      arcing_ = false;
-    }
-    if (over && !overforce_) {
-      ctx.log("OVER-FORCE: contact " + std::to_string(contact_) + " N", "warn");
-      overforce_ = true;
-    } else if (overforce_ && contact_ < 180.0) {
-      overforce_ = false;
-    }
+    const auto at = state_at(t, s);
+    const double acceleration = (stiffness_ * (base_ - s[0]) - damping_ * s[1] + actuator + at.uplift - at.contact) / mass_;
+    return {s[1], acceleration};
   }
 
   std::vector<Entity> entities(const std::string& id, double z_depth) const override {
@@ -99,6 +76,8 @@ class Pantograph final : public StationObject {
     using paperboat::scene::line;
     using paperboat::scene::sphere;
     const std::string p = id + "/";
+    const auto at = state_at(t_, x());
+    const double z_ = x()[0], distance_ = at.distance, speed_ = at.speed, contact_ = at.contact, time_ = t_;
     std::vector<Entity> out = {
         // Train roof and the aerodynamic fairing.
         box(p + "roof", {0, kRoofY, z_depth}, {7.0, 0.34, 2.4}, "#334155"),
@@ -147,17 +126,24 @@ class Pantograph final : public StationObject {
   // The head alone changes every step; the teacher scene sends this as a patch.
   std::vector<Entity> moving(const std::string& id) const { return entities(id, 0.0); }
 
-  double contact() const { return contact_; }
-  double speed_kmh() const { return speed_ * 3.6; }
-  double uplift() const { return uplift_; }
-  int losses() const { return losses_; }
-
  private:
-  double mass_, stiffness_, damping_, wire_stiffness_, wire_damping_, base_, target_, vmax_, aero_;
-  double z_, vz_ = 0.0, wire_ = kWireHeight, contact_ = 0.0, speed_ = 0.0, uplift_ = 0.0;
-  double distance_ = 0.0, time_ = 0.0;
-  int losses_ = 0;
-  bool arcing_ = false, overforce_ = false;
+  struct At {
+    double speed, distance, wire, contact, uplift;
+  };
+  // Everything that follows from the time and the state: the train's speed and distance, the
+  // wire under the head, the contact force (the wire spring and damper, never pulling) and the uplift.
+  At state_at(double t, const paperboat::solve::State& s) const {
+    const double ramp = 25.0;  // s to max_speed
+    const double speed = std::min(vmax_, vmax_ * t / ramp);
+    const double distance = t <= ramp ? vmax_ * t * t / (2.0 * ramp) : vmax_ * ramp / 2.0 + vmax_ * (t - ramp);
+    const double wire = wire_height(distance);
+    const double wire_speed = wire_slope(distance) * speed;
+    const double contact = std::max(0.0, wire_stiffness_ * (s[0] - wire) + wire_damping_ * (s[1] - wire_speed));
+    return {speed, distance, wire, contact, 0.5 * 1.2 * speed * speed * aero_};
+  }
+
+  double mass_, stiffness_, damping_, wire_stiffness_, wire_damping_, base_, vmax_, aero_;
+  mutable double t_ = 0.0;
 };
 
 // The pneumatic actuator: target contact force, PI on the measured force. A board
@@ -186,25 +172,43 @@ class Regulator final : public Block {
   double integral_ = 0.0;
 };
 
-// A board readout and the once-per-run proof for the golden test.
+// A board readout, the contact watch and the once-per-run proof for the golden test. It runs at
+// the hits (every clock step, a discrete block): it counts the steps without contact and says
+// when the contact is lost and back, and when the force is over its limit.
 class ContactProbe final : public Block {
  public:
   Values step(const Context& ctx, const Values& in) override {
     const double contact = get_or(in, "contact", 0.0);
     const double speed = get_or(in, "speed", 0.0);
-    const double losses = get_or(in, "losses", 0.0);
     const double uplift = get_or(in, "uplift", 0.0);
+    if (contact < 20.0) {
+      if (!arcing_) {
+        ctx.log("ARCING: contact lost at " + std::to_string(speed) + " km/h", "warn");
+        arcing_ = true;
+      }
+      ++losses_;
+    } else if (arcing_ && contact > 40.0) {
+      ctx.log("contact restored at " + std::to_string(speed) + " km/h");
+      arcing_ = false;
+    }
+    if (contact > 200.0 && !overforce_) {
+      ctx.log("OVER-FORCE: contact " + std::to_string(contact) + " N", "warn");
+      overforce_ = true;
+    } else if (overforce_ && contact < 180.0) {
+      overforce_ = false;
+    }
     if (!reported_ && ctx.t > 29.0) {
       reported_ = true;
       ctx.log("regulator: contact " + std::to_string(contact) + " N at " + std::to_string(speed) +
-              " km/h, " + std::to_string(static_cast<int>(losses)) + " contact losses");
+              " km/h, " + std::to_string(losses_) + " contact losses");
     }
-    return {{"contact", contact}, {"speed", speed}, {"losses", losses}, {"uplift", uplift},
+    return {{"contact", contact}, {"speed", speed}, {"losses", static_cast<double>(losses_)}, {"uplift", uplift},
             {"in_window", contact >= 90.0 && contact <= 140.0 ? 1.0 : 0.0}};
   }
 
  private:
-  bool reported_ = false;
+  int losses_ = 0;
+  bool reported_ = false, arcing_ = false, overforce_ = false;
 };
 
 }  // namespace
@@ -231,8 +235,7 @@ void register_pantograph(paperboat::Registry& registry) {
                                     .inputs = {{"force", "signal", "N"}},
                                     .outputs = {{"contact", "signal", "N"}, {"speed", "signal", "km/h"},
                                                 {"z", "signal", "m"}, {"wire", "signal", "m"},
-                                                {"uplift", "signal", "N"}, {"losses", "signal"},
-                                                {"arcing", "signal"}, {"in_window", "signal"}},
+                                                {"uplift", "signal", "N"}, {"in_window", "signal"}},
                                     .params = {}},
        .description = "Articulated pantograph head on a compliant catenary."}));
   registry.add(paperboat::define_block<Regulator>(
@@ -243,8 +246,7 @@ void register_pantograph(paperboat::Registry& registry) {
                 .description = "PI actuator holding the contact force in its window."}));
   registry.add(paperboat::define_block<ContactProbe>(
       "train", {.type = "contact_probe", .label = "Contact Probe", .kind = Kind::Probe,
-                .inputs = {{"contact", "signal", "N"}, {"speed", "signal", "km/h"},
-                           {"losses", "signal"}, {"uplift", "signal", "N"}},
+                .inputs = {{"contact", "signal", "N"}, {"speed", "signal", "km/h"}, {"uplift", "signal", "N"}},
                 .outputs = {{"contact", "signal", "N"}, {"speed", "signal", "km/h"}, {"losses", "signal"},
                             {"uplift", "signal", "N"}, {"in_window", "signal"}},
                 .params = {}, .description = "Contact force, speed and aerodynamic uplift."}));

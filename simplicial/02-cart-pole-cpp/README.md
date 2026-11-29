@@ -65,24 +65,32 @@ Press `Alt+V` to open the **Variables Sheet**:
 The station is organized as a standalone C++ project:
 ```text
 02-cart-pole-cpp/
-├── station.toml          # Format = 0 manifest (port = 51302, solver = "rk4")
+├── station.toml          # Format = 0 manifest (port = 51302, solver = "rk45")
 ├── descriptor.toml       # Variables, starter Station, and starter Flow wiring
 ├── CMakeLists.txt        # Native C++ build against Simplicial's engine and its control toolkit
 ├── toolkit_requirements.toml  # the optional toolkits it needs: control, optimization
 ├── main.cpp              # Canonical paperboat::main entrypoint
 ├── domain/
 │   ├── cart_pole.hpp     # Registration declaration
-│   └── cart_pole.cpp     # ISA-88 StationObject, step(), and entities()
+│   └── cart_pole.cpp     # the cart-pole, a Model: derivatives() and entities()
 ├── expected.json         # Golden run verification baseline
 ├── example.toml          # how the golden harness builds and runs it (docs/golden.md)
 └── README.md
 ```
 
-### 3.1 Defining the StationObject (`domain/cart_pole.cpp`)
-The cart-pole implements `paperboat::StationObject`:
+### 3.1 Defining the Model (`domain/cart_pole.cpp`)
+The cart-pole is a `paperboat::Model`: its state is $[x, v, \theta, \omega]$, and the run's solver
+integrates it (Run › Run settings: the method and its tolerances).
+- `derivatives(t, x, in)`: the equations of motion under the actuator `force` from the Flow. The
+  rubber end stops at ±1.5 m are a stiff spring and damper while the cart presses into one, so
+  the solver steps through the contact.
 - `read()`: Emits telemetry $[x, v, \theta, \omega]$ into the linked Flow block.
-- `step(ctx, in)`: Reads actuator `force` from the Flow canvas and integrates equations of motion.
 - `entities(id, z)`: Yields 3D entities for WebGL rendering.
+
+The two PIDs have a derivative filter (`n = 50`), which gives them a continuous form
+(simplicial#108): the solver evaluates them, the Sum and the cart-pole together at its own steps.
+So the solver's tolerance shows: with rk45, a coarse `rtol` (1e-1) draws a visibly different
+$\theta$ from a tight one (1e-6).
 
 ---
 

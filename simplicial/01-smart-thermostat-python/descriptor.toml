@@ -42,10 +42,10 @@ dock = true
 [station]
 objects = [{ id = "room", type = "room", props = { open_window = { var = "open_window" } } }]
 
-# Starter Flow graph: Sensor -> Error (Setpoint - RoomTemp) -> Threshold -> Heater + 3-channel Scope
+# Starter Flow graph: Room -> Error (Setpoint - RoomTemp) -> Threshold -> Heater -> Room + 3-channel Scope
 [graph]
 nodes = [
-  { id = "sensor-1", type = "room_sensor", pos = [0, 118] },
+  { id = "room", type = "room", pos = [0, 118] },
   { id = "setpoint-1", type = "constant", params = { value = { var = "target_temp" } }, pos = [122, -13] },
   { id = "sub-1", type = "subtract", params = { op = "-" }, pos = [334, 66] },
   { id = "thresh-1", type = "threshold", params = { level = 0.0 }, pos = [516, 98] },
@@ -54,12 +54,13 @@ nodes = [
 ]
 edges = [
   { from = ["setpoint-1", "y"], to = ["sub-1", "a"] },
-  { from = ["sensor-1", "t_room"], to = ["sub-1", "b"] },
+  { from = ["room", "t_room"], to = ["sub-1", "b"] },
   { from = ["sub-1", "y"], to = ["thresh-1", "u"] },
   { from = ["thresh-1", "y"], to = ["heater-1", "cmd"] },
   { from = ["setpoint-1", "y"], to = ["scope-1", "a"] },
   { from = ["thresh-1", "y"], to = ["scope-1", "b"] },
-  { from = ["sensor-1", "t_room"], to = ["scope-1", "c"] },
+  { from = ["room", "t_room"], to = ["scope-1", "c"] },
+  { from = ["heater-1", "power"], to = ["room", "power"] },
 ]
 
 # Starter Board layout

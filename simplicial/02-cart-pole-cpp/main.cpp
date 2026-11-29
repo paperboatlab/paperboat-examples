@@ -13,5 +13,6 @@ int main(int argc, char** argv) {
     return r;
   }();
   static const paperboat::Catalog catalog = paperboat::load_descriptor_file(PAPERBOAT_DESCRIPTOR, registry);
-  return paperboat::main({.engine = "02-cart-pole-cpp", .catalog = &catalog}, argc, argv, 51302);
+  // rk45: the cart-pole is a Model and its PIDs are continuous, so Run settings › rtol changes the trace
+  return paperboat::main({.engine = "02-cart-pole-cpp", .catalog = &catalog, .run = {.solver = "rk45"}}, argc, argv, 51302);
 }

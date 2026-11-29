@@ -3,16 +3,8 @@
   "status": "done",
   "run": "build/paperboat-cart-pole",
   "signals": {
-    "graph-theta": [
-      -0.00286,
-      0.005
-    ],
-    "graph-x": [
-      0.0662,
-      0.05
-    ]
+    "graph-theta": [-0.002946, 0.005],
+    "graph-x": [0.067034, 0.05]
   },
-  "logs": [
-    "cart-pole-1: omega = 0.01084"
-  ]
+  "logs": ["cart-pole-1: omega = 0.0108"]
 }

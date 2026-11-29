@@ -17,53 +17,45 @@ T_AMB_AMP = 6.0       # °C (sinusoidal diurnal amplitude)
 T_AMB_FREQ = 0.05     # Hz (weather fluctuation frequency)
 
 
-_room = None
-
-
-def room() -> "RoomThermostat":
-    """The room this run made."""
-    return _room
-
-
 class RoomThermostat:
-    """Living room thermal dynamics with 3D architectural station entities."""
+    """The room, a Model (simplicial#108): its state [t_room, window_opening] is what the run's solver
+    integrates from derivatives(), with the heater's power held between the thermostat's samples."""
 
     def __init__(self, open_window: bool = False) -> None:
-        global _room
-        _room = self
         self.t_room = 18.5         # °C (initial indoor room temperature)
         self.t_amb = T_AMB_BASE    # °C (current outdoor ambient temperature)
-        self.heater_power = 0.0    # W (active heating power)
-        self.heater_on = 0.0       # 1.0 = ON, 0.0 = OFF
+        self.heater_on = 0.0       # 1.0 = ON, 0.0 = OFF (for the scene)
         self.window_open = bool(open_window)  # the `open_window` variable, bound in the descriptor
         self.window_opening = 0.0  # 0.0 (shut) to 1.0 (fully open), smoothly animated
         self.sim_time = 0.0
 
-    def step(self, ctx, inputs) -> None:
-        t, dt = ctx["t"], ctx["dt"]
+    def initial(self) -> list[float]:
+        return [self.t_room, self.window_opening]
+
+    def derivatives(self, t, x, inputs) -> list[float]:
+        t_room, opening = x
         self.sim_time = t
-        # Calculate ambient diurnal outdoor temperature
+        # Ambient diurnal outdoor temperature
         self.t_amb = T_AMB_BASE + T_AMB_AMP * math.sin(2.0 * math.pi * T_AMB_FREQ * t)
-
-        # Animate smooth window opening/closing transition (~0.6s)
+        power = float(inputs.get("power", 0.0))
+        self.heater_on = 1.0 if power > 0.0 else 0.0
+        # The window swings at 2/s towards open or shut (~0.6 s), easing over its last 5 %.
         target = 1.0 if self.window_open else 0.0
-        speed = 2.0  # rate / sec
-        if self.window_opening < target:
-            self.window_opening = min(target, self.window_opening + speed * dt)
-        elif self.window_opening > target:
-            self.window_opening = max(target, self.window_opening - speed * dt)
-
+        d_opening = min(2.0, max(-2.0, (target - opening) / 0.05))
         # Thermal energy balance: C_room * dT_room/dt = Q_in - Q_loss
-        k_eff = K_LOSS_CLOSED + (K_LOSS_OPEN - K_LOSS_CLOSED) * self.window_opening
-        q_in = self.heater_power if self.heater_on > 0.5 else 0.0
-        q_loss = k_eff * (self.t_room - self.t_amb)
-        dt_room = (q_in - q_loss) / C_ROOM
+        k_eff = K_LOSS_CLOSED + (K_LOSS_OPEN - K_LOSS_CLOSED) * opening
+        d_room = (power - k_eff * (t_room - self.t_amb)) / C_ROOM
+        return [d_room, d_opening]
 
-        # Integrate indoor temperature
-        self.t_room += dt_room * dt
+    def read(self, x) -> dict:
+        """The linked block's outputs, and what the Console shows when a run is done."""
+        self.t_room, self.window_opening = x
+        return {"t_room": self.t_room, "t_amb": self.t_amb}
 
-    def entities(self, id: str, z: float) -> list[dict]:
+    def entities(self, id: str, z: float, x=None) -> list[dict]:
         """Architectural cross-section of a living room with baseboard heater, digital thermostat, and 3D window."""
+        if x is not None:
+            self.t_room, self.window_opening = x
         return [{**e, "id": f"{id}/{e['id']}"} for e in [
             # Room floor (dark charcoal wood parquet)
             {"id": "floor", "shape": "box", "pos": [0, -1.5, 0], "size": [6.0, 0.2, 4.0], "color": "#2a2d32"},
@@ -120,7 +112,3 @@ class RoomThermostat:
             # Inflowing freezing outdoor breeze draft
             {"id": "cold_draft", "shape": "box", "pos": [-1.2, 0.4, round(draft_pos_z, 3)], "size": [1.2, 0.9, 1.1], "scale": [round(draft_scale, 3), round(draft_scale, 3), round(draft_scale, 3)], "color": "#a5f3fc"},
         ]
-
-    def read(self) -> dict:
-        """What the Console shows when a run is done."""
-        return {"t_room": self.t_room, "t_amb": self.t_amb}

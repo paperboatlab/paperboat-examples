@@ -57,7 +57,6 @@ edges = [
 
   { from = ["pantograph-1", "contact"], to = ["probe-1", "contact"] },
   { from = ["pantograph-1", "speed"], to = ["probe-1", "speed"] },
-  { from = ["pantograph-1", "losses"], to = ["probe-1", "losses"] },
   { from = ["pantograph-1", "uplift"], to = ["probe-1", "uplift"] },
 
   { from = ["probe-1", "contact"], to = ["display-force", "in"] },
