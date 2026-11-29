@@ -67,7 +67,8 @@ jobs:
     env:
       JOURNEYS_DIST: ${{ github.workspace }}/dist
       JOURNEYS_PREFIX: /                                         # the rpms' files where rpm puts them, /opt/paperboat-launcher too
-      JOURNEYS_APPS: ${{ matrix.project == 'together' && 'simplicial julix' || matrix.project == 'launcher' && 'none' || matrix.project }}
+      # what each project's journeys use (Articula's Export station packs with Simplicial's `paperboat pack`)
+      JOURNEYS_APPS: ${{ matrix.project == 'together' && 'simplicial julix' || matrix.project == 'articula' && 'articula simplicial' || matrix.project == 'launcher' && 'none' || matrix.project }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -79,6 +80,11 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm2cpio cpio xvfb podman
+      # a runtime installs packages (Julia's, the Modelica library) from a container with the network: it must reach it
+      - run: |
+          podman info --format '{{.Host.NetworkBackend}} {{.Host.Pasta.Executable}} {{.Host.Slirp4NetNS.Executable}}'
+          podman run --rm docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b \
+            python3 -c "import socket; print('containers resolve github.com:', socket.gethostbyname('github.com'))"
       # the newest releases (or the versions asked for), then the calling run's own files over them
       - run: journeys/fetch.sh "$JOURNEYS_DIST" ${{ inputs.versions }}
       - if: inputs.artifacts

@@ -2,8 +2,8 @@
 // `paperboat app install <app>@<version>` from its tarball, through a GitHub of files ($PAPERBOAT_GITHUB_API), so a
 // release not yet published installs the same way. Then a fresh paperboatd on its own socket, podman with its own
 // store. Nothing here touches the user's own home, daemon, containers or apps.
-import {execFileSync} from 'node:child_process';
-import {chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {execFileSync, spawn} from 'node:child_process';
+import {chmodSync, existsSync, openSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {APPS, bin, deps, dist, env, images, prefix, root, sh} from './lib.ts';
@@ -59,8 +59,12 @@ export default async function setup() {
   sh(['runtime', 'list']);
   if (!existsSync(join(root, 'run/control.sock'))) throw new Error('paperboatd did not start on its own socket');
   for (const [app, v] of Object.entries(apps)) console.log(sh(['app', 'install', `${app}@${v}`], 1_800_000).trim());
+  // paperboatd's events for the run's report (leases, pulls, exits): what a failure's logs alone don't say
+  const events = spawn(bin, ['runtime', 'events', '--json'], {env, stdio: ['ignore', openSync(join(root, 'run/events.log'), 'w'), 'ignore'], detached: true});
+  events.unref();
   writeFileSync(join(root, 'apps.json'), JSON.stringify(apps));
   return async () => {
+    try { process.kill(-events.pid!); } catch {}
     for (const app of Object.keys(apps)) try { sh(['app', 'stop', app]); } catch {}
     try { sh(['daemon', 'stop']); } catch {}
     if (existsSync(join(root, 'home/state/deps'))) copy(join(root, 'home/state/deps'), deps);
