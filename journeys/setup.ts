@@ -1,0 +1,68 @@
+// Installs what a user installs, into a run of its own (README.md): paperboat from the release's rpms, each app with
+// `paperboat app install <app>@<version>` from its tarball, through a GitHub of files ($PAPERBOAT_GITHUB_API), so a
+// release not yet published installs the same way. Then a fresh paperboatd on its own socket, podman with its own
+// store. Nothing here touches the user's own home, daemon, containers or apps.
+import {execFileSync} from 'node:child_process';
+import {chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {APPS, bin, deps, dist, env, images, prefix, root, sh} from './lib.ts';
+
+// a folder as it is (git's read-only packs too) in place of `to`
+const copy = (from: string, to: string) => execFileSync('sh', ['-c', 'chmod -R u+w "$2" 2>/dev/null; rm -rf "$2" && mkdir -p "$(dirname "$2")" && cp -a "$1" "$2"', '-', from, to]);
+
+export default async function setup() {
+  // JOURNEYS_REUSE=1: the last run's install as it is (writing a journey); its paperboatd starts on demand
+  if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) return;
+  try { execFileSync(bin, ['daemon', 'stop'], {env, timeout: 20_000, stdio: 'ignore'}); } catch {}  // the last run's
+  try { rmSync(root, {recursive: true, force: true}); } catch { execFileSync('podman', ['unshare', 'rm', '-rf', root]); }
+  for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub']) mkdirSync(join(root, d), {recursive: true});
+  const files = readdirSync(dist);
+  const rpms = files.filter(f => /^paperboat-(cli|devel|launcher)-.*\.rpm$/.test(f));
+  if (!rpms.some(f => f.startsWith('paperboat-cli-')) || !rpms.some(f => f.startsWith('paperboat-launcher-')))
+    throw new Error(`${dist} has no paperboat-cli and paperboat-launcher rpm (fetch.sh fetches the newest betas)`);
+  mkdirSync(prefix, {recursive: true});
+  const sudo = prefix === '/' ? 'sudo ' : '';
+  for (const f of rpms) execFileSync('sh', ['-c', `rpm2cpio "${join(dist, f)}" | ${sudo}cpio -idmu --quiet`], {cwd: prefix});
+
+  // xdg-open: a page sent to the browser is recorded, never opened; the installer Update now runs (pkexec dnf …) too
+  for (const [b, log] of [['xdg-open', 'browser.log'], ['installer', 'installer.log']]) {
+    writeFileSync(join(root, 'bin', b), `#!/bin/sh\necho "$@" >> "${join(root, log)}"\n`);
+    chmodSync(join(root, 'bin', b), 0o755);
+  }
+
+  // GitHub as files: each app's release from its tarball; paperboat's a 99.0.0 of stubs, for Check for updates
+  const release = (repo: string, tag: string, assets: {name: string; path: string}[]) => {
+    mkdirSync(join(root, 'github/repos/paperboatlab', repo), {recursive: true});
+    writeFileSync(join(root, 'github/repos/paperboatlab', repo, 'releases'), JSON.stringify([{
+      tag_name: tag, prerelease: tag.includes('-'), html_url: `https://github.com/paperboatlab/${repo}/releases/tag/${tag}`,
+      assets: assets.map(a => ({name: a.name, browser_download_url: `file://${a.path}`, size: statSync(a.path).size,
+        digest: `sha256:${createHash('sha256').update(readFileSync(a.path)).digest('hex')}`})),
+    }]));
+  };
+  // JOURNEYS_APPS="julix simplicial": only those of the tarballs (a job installs what its journeys use)
+  const wanted = (app: string) => !process.env.JOURNEYS_APPS || process.env.JOURNEYS_APPS.split(/[\s,]+/).includes(app);
+  const apps: Record<string, string> = {};
+  for (const f of files) {
+    const m = /^([a-z]+)-(\d[^/]*)\.tar\.gz$/.exec(f);
+    if (m && (APPS as readonly string[]).includes(m[1]) && wanted(m[1])) (apps[m[1]] = m[2], release(m[1], `v${m[2]}`, [{name: f, path: join(dist, f)}]));
+  }
+  const stubs = ['paperboat-cli-99.0.0-1.x86_64.rpm', 'paperboat-devel-99.0.0-1.x86_64.rpm', 'paperboat-launcher-99.0.0.x86_64.rpm'];
+  for (const s of stubs) writeFileSync(join(root, 'stub', s), s);
+  release('paperboat', 'v99.0.0', stubs.map(name => ({name, path: join(root, 'stub', name)})));
+  writeFileSync(join(root, 'home/config.toml'), 'channel = "beta"\n');
+  if (existsSync(deps)) (copy(deps, join(root, 'home/state/deps')), writeFileSync(join(root, 'warm'), ''));
+  writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${images}"\nrunroot = "${join(root, 'podman')}"\n`);
+
+  // a fresh paperboatd on this run's socket, then the apps (each pulls its runtimes' pinned images)
+  console.log(sh(['--version']).trim(), '·', JSON.stringify(apps));
+  sh(['runtime', 'list']);
+  if (!existsSync(join(root, 'run/control.sock'))) throw new Error('paperboatd did not start on its own socket');
+  for (const [app, v] of Object.entries(apps)) console.log(sh(['app', 'install', `${app}@${v}`], 1_800_000).trim());
+  writeFileSync(join(root, 'apps.json'), JSON.stringify(apps));
+  return async () => {
+    for (const app of Object.keys(apps)) try { sh(['app', 'stop', app]); } catch {}
+    try { sh(['daemon', 'stop']); } catch {}
+    if (existsSync(join(root, 'home/state/deps'))) copy(join(root, 'home/state/deps'), deps);
+  };
+}
