@@ -50,7 +50,6 @@ async function bindK(page: Page, info: TestInfo) {
 test('k = 2.5 in Julix shows in Simplicial with no station running', async ({open, launcher}, info) => {
   test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
-  knownBug('simplicial#88', 'its windows never draw a flow without a station', {simplicial: '0.1.0-beta.13'});
   const since = browserLog().length;
   sh(['app', 'open', 'simplicial', lab], 60_000);
   const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
