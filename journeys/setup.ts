@@ -100,8 +100,9 @@ export default async function setup() {
     copyInto(deps, join(root, 'home/state/deps'));
     writeFileSync(join(root, 'warm'), '');
   }
-  // its own XDG_RUNTIME_DIR has no systemd user session: cgroupfs and a file for events, not systemd and the journal
-  writeFileSync(join(root, 'xdg/config/containers/containers.conf'), '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n');
+  // its own XDG_RUNTIME_DIR has no systemd user session: cgroupfs, and files for events and container logs (a lease's
+  // log is read through podman: from the journal it would come back empty)
+  writeFileSync(join(root, 'xdg/config/containers/containers.conf'), '[containers]\nlog_driver = "k8s-file"\n[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n');
   // podman's store (the runtimes' pinned images, the run's containers) in the run's folder, gone with it: a run that
   // ended badly leaves nothing another run trips on (the images are pulled again, by digest)
   writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${join(root, 'storage')}"\nrunroot = "${join(root, 'podman')}"\n`);
