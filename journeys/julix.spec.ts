@@ -17,9 +17,10 @@ test('a folder: the Julia session is ready shortly after it opens, and the first
   const ready = (Date.now() - t0) / 1000;
   info.annotations.push({type: 'session ready', description: `${ready.toFixed(1)} s after the folder opened`});
   await shot(page, info, 'ready');
-  // with the package folders of an earlier run (lib.ts deps) the session is ready shortly after opening; a first
+  // with the package folders of an earlier run (lib.ts deps) the session is ready shortly after opening: seconds on a
+  // desktop, up to a minute or two on a CI runner of another CPU (Julia's precompiled code is per CPU). A first
   // install fetches and compiles JulixPlot (minutes), so a cold run only checks it ends
-  expect(ready, `seconds to a ready session (${warm() ? 'warm' : 'cold: first install'})`).toBeLessThan(warm() ? 60 : 600);
+  expect(ready, `seconds to a ready session (${warm() ? 'warm' : 'cold: first install'})`).toBeLessThan(warm() ? 120 : 600);
 
   await page.getByRole('treeitem', {name: 'plot.jl'}).click();
   await page.locator('.cm-content').first().waitFor();

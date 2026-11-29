@@ -108,7 +108,7 @@ jobs:
         working-directory: journeys
       - run: xvfb-run -a npx playwright test --project ${{ matrix.project }}
         working-directory: journeys
-      - if: always()
+      - if: success()  # a failed run's package folders may be half installed
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/journeys-deps

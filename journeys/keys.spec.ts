@@ -1,4 +1,4 @@
-// Julix, Malachite, Articula: Settings › Editor › Keys › Vim, then the mode line is one row under the code, `i`
+// Julix, Malachite, Articula: Settings › Editor › Keys › Vim, then the mode line is one row under the code, `O`
 // inserts and `:w` saves; Edit › Editor keys switches too.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -8,11 +8,11 @@ import {expect, knownBug, openFolder, root, shot, test, type App} from './lib.ts
 // longer than the window: a mode line that floats over the code has code under it
 const more = Array.from({length: 60}, (_, i) => `y${i} = ${i}`);
 /** A file of the user's, and how its code editor is reached. */
-const FILE: Partial<Record<App, {name: string; text: string; edit: (page: Page) => Promise<unknown>}>> = {
-  julix: {name: 'a.jl', text: `x = 1\n${more.join('\n')}\n`, edit: p => p.getByRole('treeitem', {name: 'a.jl'}).click()},
+const FILE: Partial<Record<App, {name: string; text: string; note: string; edit: (page: Page) => Promise<unknown>}>> = {
+  julix: {name: 'a.jl', note: '# Q', text: `x = 1\n${more.join('\n')}\n`, edit: p => p.getByRole('treeitem', {name: 'a.jl'}).click()},
   // a note in Live, as it opens: the editor is as tall as the note, and the note scrolls
-  malachite: {name: 'note.md', text: `# A note\n\nx = 1\n\n${more.join('\n\n')}\n`, edit: p => p.getByRole('treeitem', {name: /note\.md/}).click()},
-  articula: {name: 'A.mo', text: `model A\n  Real x;\n${more.map(l => `  Real ${l.split(' ')[0]};`).join('\n')}\nequation\n  x = 1;\n${more.map(l => `  ${l};`).join('\n')}\nend A;\n`, edit: async p => {
+  malachite: {name: 'note.md', note: 'Q', text: `# A note\n\nx = 1\n\n${more.join('\n\n')}\n`, edit: p => p.getByRole('treeitem', {name: /note\.md/}).click()},
+  articula: {name: 'A.mo', note: '// Q', text: `model A\n  Real x;\n${more.map(l => `  Real ${l.split(' ')[0]};`).join('\n')}\nequation\n  x = 1;\n${more.map(l => `  ${l};`).join('\n')}\nend A;\n`, edit: async p => {
     await expect(async () => {  // a double click opens it, once the class list has loaded behind the row
       await p.getByRole('treeitem').filter({hasText: 'A'}).first().dblclick();
       await expect(p.getByText('No model open')).toHaveCount(0, {timeout: 3_000});
@@ -22,8 +22,8 @@ const FILE: Partial<Record<App, {name: string; text: string; edit: (page: Page) 
   }},
 };
 
-test('Vim from Settings: one mode row under the code, i inserts, :w saves; Edit › Editor keys switches', async ({open, launcher}, info) => {
-  const app = info.project.metadata.app as App, {name, text, edit} = FILE[app]!;
+test('Vim from Settings: one mode row under the code, insert mode, :w saves; Edit › Editor keys switches', async ({open, launcher}, info) => {
+  const app = info.project.metadata.app as App, {name, text, note, edit} = FILE[app]!;
   const dir = join(root, 'work', `keys-${app}`), file = join(dir, name);
   mkdirSync(dir, {recursive: true});
   writeFileSync(file, text);
@@ -48,14 +48,15 @@ test('Vim from Settings: one mode row under the code, i inserts, :w saves; Edit 
   await shot(page, info, 'vim');
 
   await code.locator('.cm-line').first().click();
-  await page.keyboard.press('0');
-  await page.keyboard.type('iQ');
+  // a line of its own above the second, a comment in the file's language: the file stays one the app saves
+  await page.keyboard.type('jO');
   await expect(mode).toContainText('INSERT');
+  await page.keyboard.type(note);
   await page.keyboard.press('Escape');
   await page.keyboard.type(':w');
   await page.keyboard.press('Enter');
-  await expect.poll(() => readFileSync(file, 'utf8').replace('Q', '')).toBe(text);
-  expect(readFileSync(file, 'utf8')).toContain('Q');
+  await expect.poll(() => readFileSync(file, 'utf8'), {message: ':w saved the insert'}).toContain(note);
+  expect(readFileSync(file, 'utf8').split('\n').filter(l => !l.includes(note)).join('\n')).toBe(text);
 
   await page.getByRole('menubar').getByRole('menuitem', {name: 'Edit', exact: true}).click();
   await expect(page.getByRole('menuitemcheckbox', {name: 'Editor keys: Vim'})).toHaveAttribute('aria-checked', 'true');
