@@ -2,9 +2,9 @@
 // run's own from before: it holds the marker a run writes as it creates it) and marks it; release() deletes a folder
 // only while it holds that marker. Neither touches a folder that is, contains or sits inside the user's own (their
 // home, their Paperboat, their containers, the XDG folders). owned.test.ts tries them on those folders.
-import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {homedir} from 'node:os';
-import {dirname, join, resolve, sep} from 'node:path';
+import {basename, dirname, join, resolve, sep} from 'node:path';
 
 export const MARK = '.paperboat-journeys';
 const SIGN = 'a paperboat-examples journeys run made this folder and may delete it\n';
@@ -27,18 +27,40 @@ const theirs = () => [
 
 const inside = (a: string, b: string) => a === b || a.startsWith(b.endsWith(sep) ? b : b + sep);
 
+/** Where `p` really is: symlinks resolved along the part of it that exists (a link in a parent can't hide where a
+ *  folder lands), the rest as written. */
+export function real(p: string): string {
+  const d = resolve(p);
+  try { return realpathSync(d); } catch {
+    const up = dirname(d);
+    return up === d ? d : join(real(up), basename(d));
+  }
+}
+/** Each path as written and where it really is (a user's ~/.local/share may itself be a link). */
+const both = (ps: string[]) => [...new Set(ps.flatMap(p => [p, real(p)]))];
+const isLink = (p: string) => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+
 /** Throws unless `dir` may be a run's own folder. */
 export function check(dir: string, what = 'folder') {
   const d = resolve(dir);
-  if (never().includes(d)) throw new Error(`refusing: the run's ${what} ${d} is one of your own folders`);
-  if (inside(home, d)) throw new Error(`refusing: the run's ${what} ${d} contains your home`);
-  for (const t of theirs())
-    if (inside(d, t) || inside(t, d)) throw new Error(`refusing: the run's ${what} ${d} is in or holds your ${t}`);
+  if (isLink(d)) throw new Error(`refusing: the run's ${what} ${d} is a symlink`);
+  const mine = both(never()), them = both(theirs()), homes = both([home]);
+  for (const p of new Set([d, real(d)])) {  // as written, and where it really is
+    if (mine.includes(p)) throw new Error(`refusing: the run's ${what} ${p} is one of your own folders`);
+    if (homes.some(h => inside(h, p))) throw new Error(`refusing: the run's ${what} ${p} contains your home`);
+    for (const t of them)
+      if (inside(p, t) || inside(t, p)) throw new Error(`refusing: the run's ${what} ${p} is in or holds your ${t}`);
+  }
   return d;
 }
 
+/** The folder holds a run's marker: a regular file (not a link to one), the user's own, saying what a run writes. */
 export const ours = (dir: string) => {
-  try { return readFileSync(join(dir, MARK), 'utf8') === SIGN; } catch { return false; }
+  try {
+    if (isLink(dir)) return false;
+    const m = join(dir, MARK), st = lstatSync(m);
+    return st.isFile() && st.uid === uid && readFileSync(m, 'utf8') === SIGN;
+  } catch { return false; }
 };
 
 /** A fresh, empty folder of the run's at `dir`, marked as such: a run's own folder from before is wiped first; any

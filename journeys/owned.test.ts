@@ -74,3 +74,38 @@ for (const d of [join(home, '.local/share/paperboat'), join(home, '.local/share'
     assert.equal(snapshot(d), before);
   });
 }
+
+// With a marker planted, a symlink must not lead a claim or a release into the user's folders. In a sandbox HOME (the
+// user's own folders are never written to): a link in a parent, a link as the folder, a link as the marker.
+test('symlinks never lead a claim or a release into the user\'s folders, marker planted or not', () => {
+  const sandbox = mkdtempSync(join(tmpdir(), 'owned-home-'));
+  try {
+    const script = `
+      import {mkdirSync, writeFileSync, symlinkSync, readFileSync, existsSync} from 'node:fs';
+      import {join} from 'node:path';
+      const H = process.env.HOME, SIGN = 'a paperboat-examples journeys run made this folder and may delete it\\n';
+      const data = (p) => { mkdirSync(p, {recursive: true}); writeFileSync(join(p, 'precious.txt'), 'keep'); };
+      data(join(H, '.local/share/paperboat')); data(join(H, '.local/share/containers/storage')); data(join(H, 'Music'));
+      for (const p of ['.local/share/paperboat', '.local/share/containers/storage', 'Music']) writeFileSync(join(H, p, '.paperboat-journeys'), SIGN);
+      symlinkSync(join(H, '.local/share'), join(H, 'ls'));
+      symlinkSync(join(H, '.local/share/containers'), join(H, 'ctr'));
+      symlinkSync(join(H, '.local/share/paperboat'), join(H, 'pb'));
+      data(join(H, 'Docs')); mkdirSync(join(H, 'run')); writeFileSync(join(H, 'run', '.paperboat-journeys'), SIGN);
+      symlinkSync(join(H, 'run', '.paperboat-journeys'), join(H, 'Docs', '.paperboat-journeys'));  // a link as the marker
+      const {claim, release} = await import(process.env.OWNED);
+      const out = {};
+      for (const [name, p] of [['ls/paperboat', join(H, 'ls/paperboat')], ['ctr/storage', join(H, 'ctr/storage')], ['pb', join(H, 'pb')], ['Docs', join(H, 'Docs')]]) {
+        for (const f of [claim, release]) { try { f(p); out[name + ' ' + f.name] = 'accepted'; } catch (e) { out[name + ' ' + f.name] = String(e.message).startsWith('refusing') ? 'refused' : 'error: ' + e.message; } }
+      }
+      out.intact = ['.local/share/paperboat', '.local/share/containers/storage', 'Docs'].every(p => existsSync(join(H, p, 'precious.txt')));
+      console.log(JSON.stringify(out));`;
+    const r = spawnSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e', script], {encoding: 'utf8',
+      env: {PATH: process.env.PATH, HOME: sandbox, OWNED: new URL('./owned.ts', import.meta.url).href}});
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout.trim().split('\n').at(-1)!);
+    // every claim refused; a release refused, or a no-op on a folder that isn't a run's (the data below shows which)
+    for (const [k, v] of Object.entries(out)) if (k.endsWith(' claim')) assert.equal(v, 'refused', `${k}: ${v}`);
+    for (const [k, v] of Object.entries(out)) if (k.endsWith(' release')) assert.ok(v === 'refused' || v === 'accepted', `${k}: ${v}`);
+    assert.equal(out.intact, true, 'the user\'s data is gone');
+  } finally { rmSync(sandbox, {recursive: true, force: true}); }
+});
