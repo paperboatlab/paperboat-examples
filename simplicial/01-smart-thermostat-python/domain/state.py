@@ -34,7 +34,7 @@ class RoomThermostat:
 
     def derivatives(self, t, x, inputs) -> list[float]:
         t_room, opening = x
-        self.sim_time = t
+        self.sim_time = t  # what read() and the scene show is from the last evaluation, not the major step
         # Ambient diurnal outdoor temperature
         self.t_amb = T_AMB_BASE + T_AMB_AMP * math.sin(2.0 * math.pi * T_AMB_FREQ * t)
         power = float(inputs.get("power", 0.0))

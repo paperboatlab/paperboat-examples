@@ -143,6 +143,9 @@ class Pantograph final : public paperboat::Model {
   }
 
   double mass_, stiffness_, damping_, wire_stiffness_, wire_damping_, base_, vmax_, aero_;
+  // The last time derivatives() saw. read() and the scene take no time of their own (a Model's
+  // read() has none), so they show the state there: the step's end on rk4 and rk45, but on cvode
+  // and ida possibly a Newton iterate inside the step (they agreed here to 0.01 N).
   mutable double t_ = 0.0;
 };
 

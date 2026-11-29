@@ -38,7 +38,8 @@ class CartPole final : public paperboat::Model {
     last_force_ = force;
     const double pos = s[0], v = s[1], theta = s[2], omega = s[3];
     // The rubber end stops at ±1.5 m: a stiff spring and damper while the cart presses into one
-    // (k 5000 N/m, ζ ≈ 0.46: it rebounds at about a fifth of its speed). No state jump: a Model on
+    // (k 5000 N/m, c 68 N·s/m). It rebounds at about 0.3 of its speed and overshoots the stop by about
+    // 35 mm: the pole swings during the ~45 ms contact and pushes back. No state jump: a Model on
     // the run's solver has none, the solver steps through the contact.
     double stop = 0.0;
     if (const double in_stop = std::abs(pos) - kRailLimit; in_stop > 0)

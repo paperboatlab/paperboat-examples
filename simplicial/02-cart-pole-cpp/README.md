@@ -7,6 +7,11 @@
 > **UI Cockpit**: Commander Mode Split View (`Alt+C`)  
 > **Core Concepts**: C++ SDK (`<paperboat/sdk.hpp>`), ISA-88 `StationObject`, Variables Sheet (`Alt+V`) formula bindings (`kd = kp / 5`), closed-loop PID control.
 
+> **Needs**: Simplicial v0.1.0-beta.15 or later (simplicial#109: the run integrates Models and
+> continuous blocks with its solver), and the control toolkit v0.2.0 or later (the PIDs'
+> continuous form). On older versions it still runs: the PIDs discrete, the Model on a solver of
+> its own.
+
 ---
 
 ## 1. Overview & Physics
@@ -87,10 +92,32 @@ integrates it (Run › Run settings: the method and its tolerances).
 - `read()`: Emits telemetry $[x, v, \theta, \omega]$ into the linked Flow block.
 - `entities(id, z)`: Yields 3D entities for WebGL rendering.
 
-The two PIDs have a derivative filter (`n = 50`), which gives them a continuous form
-(simplicial#108): the solver evaluates them, the Sum and the cart-pole together at its own steps.
-So the solver's tolerance shows: with rk45, a coarse `rtol` (1e-1) draws a visibly different
-$\theta$ from a tight one (1e-6).
+The rubber end stops are a stiff spring and damper while the cart presses into one (5000 N/m,
+68 N·s/m): the cart rebounds at about 0.3 of its impact speed and overshoots the stop by about
+35 mm, the pole pushing back during the ~45 ms contact. (The old instant bounce kept a fifth of
+the speed and never overshot.) The starter never reaches the stops.
+
+### 3.2 The controller: PIDs with a derivative filter
+
+The two PIDs now filter their derivative (`n = 50` rad/s), as a real PD does: it rolls off the
+derivative's gain well above the loop's own bandwidth (a few rad/s). That is a controller change,
+and it is what gives them a continuous form (simplicial#108): the solver evaluates them, the Sum
+and the cart-pole together at its own steps. Against the unfiltered PIDs (`n = 0`, discrete at
+the clock) it changes θ by at most 2.5e-3 rad over the run; θ(10) is −0.002946 rad instead of
+−0.002706. Set `n = 0` on both to get the old controller back, discrete and unfiltered.
+
+### 3.3 Solver settings (Run › Run settings)
+
+The station runs on **rk45**. The Board's Scope draws θ and x with a dot at every sample, and
+nothing in the flow is discrete, so every dot is a step the solver took.
+
+- **rtol**: a coarse tolerance takes fewer steps, 128 at rtol 1e-1 against 201 at 1e-9, and
+  you can see the dots spread out. The trace itself changes little. The largest difference
+  in θ between rtol 1e-1 and 1e-9 is 2.8e-3 rad (about 2 % of θ's swing), at 0.26 s; at 1e-6
+  it is 1.1e-4 rad, and θ(10) is the same at every tolerance. The derivative filter's fast
+  pole (−50 rad/s) holds rk45's step to about 0.07 s whatever the tolerance, so a coarse rtol
+  can't stray far.
+- **The method**: rk4 at the 0.01 s clock agrees with rk45 at a tight tolerance.
 
 ---
 

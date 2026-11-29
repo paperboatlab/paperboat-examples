@@ -7,6 +7,10 @@
 > **UI Cockpit**: Navigator Mode  
 > **Core Concepts**: Continuous ODE clock flow, scalar signal wiring, Board Wave Plot, `station.toml` (format = 0).
 
+> **Needs**: Simplicial v0.1.0-beta.15 or later (simplicial#109: the run integrates Models and
+> continuous blocks with its solver). On an older Simplicial it still runs, each Model on a
+> solver of its own.
+
 ---
 
 ## 1. Overview & Physics
@@ -120,6 +124,11 @@ The heater is a **discrete** block (simplicial#108): it samples the thermostat's
 clock step (0.05 s) and holds the power until the next, as a real thermostat's relay does. A
 bang-bang switch evaluated inside the solver's steps would chatter at the setpoint. When the run is
 done the Console shows the room's final `t_room` and `t_amb`.
+
+**Solver settings** (Run › Run settings): the room is one slow first-order state behind a relay
+sampled every 0.05 s, so neither setting changes what you see. T(20) is 21.0436 °C on Euler
+(the default) and 21.0423 °C on rk4, and rk45 at any rtol gives rk4's value. The `room_sensor`
+block of earlier versions is gone: the room's own block gives `t_room` and `t_amb`.
 
 ### 3.3 Running Headless & Verifying
 Verify this station from the command line without opening a browser (it needs `paperboatd`,

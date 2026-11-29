@@ -77,6 +77,9 @@ nodes = [
   { id = "sum-1", type = "sum", pos = [760, 130] },
   { id = "graph-theta", type = "graph", pos = [440, 470] },
   { id = "graph-x", type = "graph", pos = [760, 470] },
+  # θ and x with a dot at every sample: every step the solver took (rk45), so a coarse rtol draws
+  # visibly fewer, farther-apart dots than a tight one
+  { id = "scope-1", type = "scope", params = { inputs = 2 }, pos = [1080, 470] },
 ]
 edges = [
   { from = ["cart-pole-1", "theta"], to = ["pid-theta", "e"] },
@@ -86,4 +89,14 @@ edges = [
   { from = ["sum-1", "y"], to = ["cart-pole-1", "force"] },
   { from = ["cart-pole-1", "theta"], to = ["graph-theta", "in"] },
   { from = ["cart-pole-1", "x"], to = ["graph-x", "in"] },
+  { from = ["cart-pole-1", "theta"], to = ["scope-1", "a"] },
+  { from = ["cart-pole-1", "x"], to = ["scope-1", "b"] },
+]
+
+[board]
+columns = 6
+instruments = [
+  { block = "scope-1", size = "xlarge", at = [0, 0], settings = { draw = "line+points" } },
+  { block = "graph-theta", size = "normal", at = [4, 0] },
+  { block = "graph-x", size = "normal", at = [4, 2] },
 ]
