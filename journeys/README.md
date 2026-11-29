@@ -36,9 +36,8 @@ of a local run (never in CI, where nothing else runs). A skip is never decided b
 
 `setup.ts` installs everything into a run folder of its own (`~/.cache/paperboat-journeys`, `JOURNEYS_ROOT`): the
 rpms' files (no scriptlets), each app with `paperboat app install` from its tarball through a GitHub of files, an
-empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with a container store,
-run root and `XDG_RUNTIME_DIR` of the run's own (its own pause process); the runtimes' pinned images are pulled once
-into a store the runs only read (`JOURNEYS_IMAGES`). `lib.ts` refuses to run when any of these is the user's own.
+empty `PAPERBOAT_HOME`, a fresh paperboatd on its own socket (`PAPERBOAT_RUNTIME_DIR`), podman with a store (images
+and containers), run root and `XDG_RUNTIME_DIR` of the run's own, gone with it (the pinned images are pulled each run). `lib.ts` refuses to run when any of these is the user's own.
 Each project starts as a new user (no recents, hubs, app settings or page storage). The run ends what it started and
 nothing else: its paperboatd by its own socket, its containers, the processes whose command line names its folder,
 and their station files in `/tmp/paperboat-runtime`. A desktop's own Paperboat, daemon and containers are never touched.

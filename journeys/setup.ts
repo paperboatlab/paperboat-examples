@@ -6,7 +6,7 @@ import {execFileSync, spawn} from 'node:child_process';
 import {chmodSync, existsSync, openSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
-import {APPS, bin, deps, dist, env, images, prefix, root, runtimeDir, sh} from './lib.ts';
+import {APPS, bin, deps, dist, env, prefix, root, runtimeDir, sh} from './lib.ts';
 import {claim, ours, release} from './owned.ts';
 
 // a folder as it is (git's read-only packs too) in place of `to`
@@ -48,6 +48,13 @@ export default async function setup() {
   // JOURNEYS_REUSE=1: the last run's install as it is (writing a journey); its paperboatd starts on demand
   if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) return;
   endRun();  // the last run's, if it didn't end
+  // its podman store holds files under sub-uids (the images' layers): removed in its own user namespace, with the
+  // run's own storage.conf and runtime dir, then that namespace's pause process ends too
+  if (ours(root) && existsSync(join(root, 'storage'))) {
+    if (!existsSync(runtimeDir)) claim(runtimeDir, 'runtime dir');
+    try { execFileSync('podman', ['unshare', 'rm', '-rf', join(root, 'storage')], {env, stdio: 'ignore', timeout: 300_000}); } catch {}
+    endRun();
+  }
   claim(root, 'JOURNEYS_ROOT');  // a new folder, or the last run's own: nothing else is wiped
   claim(runtimeDir, 'runtime dir');
   for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub']) mkdirSync(join(root, d), {recursive: true});
@@ -92,17 +99,9 @@ export default async function setup() {
   }
   // its own XDG_RUNTIME_DIR has no systemd user session: cgroupfs and a file for events, not systemd and the journal
   writeFileSync(join(root, 'xdg/config/containers/containers.conf'), '[engine]\ncgroup_manager = "cgroupfs"\nevents_logger = "file"\n');
-  // the run's containers in a store of its own, in the run's folder and gone with it; the runtimes' pinned images in a
-  // store kept between runs, which the run only reads (nothing ever runs there, so nothing stale is left in it)
-  writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${join(root, 'storage')}"\n` +
-    `runroot = "${join(root, 'podman')}"\n[storage.options]\nadditionalimagestores = ["${images}"]\n`);
-  writeFileSync(join(root, 'images.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${images}"\nrunroot = "${join(root, 'podman-images')}"\n`);
-  const runtimes = join(prefix, 'usr/share/paperboat/runtimes');
-  for (const rt of readdirSync(runtimes)) {
-    const toml = readFileSync(join(runtimes, rt, 'runtime.toml'), 'utf8');
-    const ref = /^ref\s*=\s*"([^"]+)"/m.exec(toml)?.[1], digest = /^digest\s*=\s*"([^"]+)"/m.exec(toml)?.[1];
-    if (ref && digest) execFileSync('podman', ['pull', '-q', `${ref.split(':')[0]}@${digest}`], {env: {...env, CONTAINERS_STORAGE_CONF: join(root, 'images.conf')}, stdio: 'ignore', timeout: 1_800_000});
-  }
+  // podman's store (the runtimes' pinned images, the run's containers) in the run's folder, gone with it: a run that
+  // ended badly leaves nothing another run trips on (the images are pulled again, by digest)
+  writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${join(root, 'storage')}"\nrunroot = "${join(root, 'podman')}"\n`);
 
   // a fresh paperboatd on this run's socket, then the apps (each pulls its runtimes' pinned images)
   console.log(sh(['--version']).trim(), '·', JSON.stringify(apps));

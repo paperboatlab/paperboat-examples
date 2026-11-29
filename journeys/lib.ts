@@ -17,8 +17,6 @@ export const dist = resolve(process.env.JOURNEYS_DIST || join(here, '.run/dist')
 /** Everything a run writes; wiped when it starts. Outside this checkout (a folder in the examples is read-only to
  *  the apps, so Copy would refuse it) and off /tmp (a shared tmpfs on some desktops). */
 export const root = resolve(process.env.JOURNEYS_ROOT || join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'paperboat-journeys'));
-/** podman's image store for the runs: the runtimes' pinned images, pulled once, kept between runs. */
-export const images = resolve(process.env.JOURNEYS_IMAGES || `${root}-images`);
 /** The runtimes' package folders (<home>/state/deps: Julia's depot per folder, precompiled), kept between runs: a
  *  folder's first Julia session otherwise installs JulixPlot from its Manifest, minutes of network and compiling. */
 export const deps = resolve(process.env.JOURNEYS_DEPS || `${root}-deps`);
@@ -56,9 +54,9 @@ for (const k of ['WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM
 // Never the user's own: every folder the run writes or wipes must be a run's own (owned.ts). An existing JOURNEYS_ROOT,
 // runtime dir or JOURNEYS_DEPS without a run's marker is refused before anything runs, and nothing is ever deleted
 // but a marked folder.
-for (const [dir, what] of [[root, 'JOURNEYS_ROOT'], [runtimeDir, 'runtime dir'], [deps, 'JOURNEYS_DEPS'], [images, 'JOURNEYS_IMAGES']] as const) {
+for (const [dir, what] of [[root, 'JOURNEYS_ROOT'], [runtimeDir, 'runtime dir'], [deps, 'JOURNEYS_DEPS']] as const) {
   check(dir, what);
-  if (what !== 'JOURNEYS_IMAGES' && existsSync(dir) && !ours(dir))
+  if (existsSync(dir) && !ours(dir))
     throw new Error(`refusing: ${what} ${dir} exists and isn't a journeys run's (no ${MARK}); choose a new path or remove it yourself`);
 }
 
