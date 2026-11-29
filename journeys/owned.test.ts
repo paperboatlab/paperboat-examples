@@ -23,8 +23,10 @@ const snapshot = (d: string) => {
   catch { return 'unreadable'; }
 };
 
+// ~/Projects stands for any folder of the user's that exists: refused for having no marker (absent on a CI runner)
+const byMarkerOnly = new Set([join(home, 'Projects')]);
 for (const d of theirs) {
-  test(`refuses ${d} and leaves it as it is`, () => {
+  test(`refuses ${d} and leaves it as it is`, {skip: byMarkerOnly.has(d) && !existsSync(d) && 'not on this machine'}, () => {
     const before = snapshot(d);
     assert.throws(() => claim(d), /refusing/);
     assert.equal(snapshot(d), before);
@@ -63,7 +65,7 @@ test("a run's own folder: made and marked, wiped when claimed again, deleted whe
 
 // lib.ts, as every run imports it, refuses each of those as JOURNEYS_ROOT before anything runs
 for (const d of [join(home, '.local/share/paperboat'), join(home, '.local/share'), join(home, '.config'), `/run/user/${uid}`, join(home, 'Projects')]) {
-  test(`a run with JOURNEYS_ROOT=${d} is refused`, () => {
+  test(`a run with JOURNEYS_ROOT=${d} is refused`, {skip: byMarkerOnly.has(d) && !existsSync(d) && 'not on this machine'}, () => {
     const before = snapshot(d);
     const r = spawnSync(process.execPath, ['--experimental-strip-types', '-e', "import('./lib.ts')"],
       {cwd: new URL('.', import.meta.url).pathname, env: {...process.env, JOURNEYS_ROOT: d}, encoding: 'utf8'});
