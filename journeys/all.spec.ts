@@ -3,7 +3,7 @@
 import {execFileSync} from 'node:child_process';
 import {accessSync, constants, existsSync, mkdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {browserLog, examples, expect, foreignApps, knownBug, label, pick, root, sh, shot, test, windowAt, type App} from './lib.ts';
+import {browserLog, examples, expect, knownBug, label, needsMachineToItself, pick, root, shot, test, windowAt, type App} from './lib.ts';
 import type {ElectronApplication, Page} from '@playwright/test';
 
 /** The example each app opens, and how a user would try to change it. */
@@ -15,13 +15,21 @@ const EXAMPLE: Record<App, {name: string; id: string; edit: (page: Page) => Prom
 };
 
 const app = () => test.info().project.metadata.app as App;
-// Simplicial's stations are found on the machine's station ports: never next to a desktop's own (lib.ts foreignApps)
-test.beforeEach(() => {
-  if (app() !== 'simplicial') return;
-  test.skip(!!foreignApps(), `other Paperboat apps share the station ports here: ${foreignApps()}`);
-  knownBug('simplicial#88', 'every Simplicial window waits on "Connecting to the station" (beta.13)');
-});
+// Simplicial's stations are found on the machine's station ports: never next to a desktop's own (lib.ts)
+test.beforeEach(() => { if (app() === 'simplicial') needsMachineToItself(); });
+/** Simplicial up to beta.13: its windows wait on "Connecting to the station" and never draw (simplicial#88). */
+const noStationPage = () => app() === 'simplicial' &&
+  knownBug('simplicial#88', 'every Simplicial window waits on "Connecting to the station"', {simplicial: '0.1.0-beta.13'});
 const example = /[?&]example=/;
+
+/** Simplicial starts on its station picker: the user picks the station there (on a fresh install, the scratchpad
+ *  Simplicial started), then has the app's window. The other apps are there at once. */
+async function started(page: Page) {
+  if (app() !== 'simplicial') return page;
+  await page.getByRole('listbox', {name: 'Stations'}).getByRole('option').first().click();
+  await expect(page.getByRole('menubar')).toBeVisible({timeout: 60_000});
+  return page;
+}
 
 /** Ctrl K › Open example: <name>; where it opened (Launcher window, or sent to the browser). */
 async function openExample(launcher: ElectronApplication, page: Page) {
@@ -32,16 +40,10 @@ async function openExample(launcher: ElectronApplication, page: Page) {
   return windowAt(launcher, example, {since, title: label(app())});
 }
 
-/** `paperboat example open <id>`, typed in a terminal. */
-async function fromTerminal(launcher: ElectronApplication, id: string) {
-  const since = browserLog().length;
-  sh(['example', 'open', id]);
-  return (await windowAt(launcher, example, {since, title: label(app()), timeout: 60_000})).page;
-}
-
 test('with no file, the app opens on its Start page', async ({open}, info) => {
   const page = await open(app());
   if (app() === 'simplicial') {
+    noStationPage();
     const picker = page.getByRole('dialog', {name: 'Choose a station'});
     await expect(picker).toBeVisible();
     await expect(picker.getByRole('button', {name: /Open .*\.pst/})).toBeVisible();
@@ -53,19 +55,18 @@ test('with no file, the app opens on its Start page', async ({open}, info) => {
 });
 
 test('Ctrl K › Open example opens it in a Paperboat window, never the browser', async ({open, launcher}, info) => {
-  knownBug('paperboat#98', 'with no /usr/bin/paperboat-launcher the CLI sends the example to the browser');
-  const page = await open(app());
+  noStationPage();
+  const page = await started(await open(app()));
   const {page: ex, viaBrowser} = await openExample(launcher, page);
   await shot(ex, info);
+  knownBug('paperboat#98', 'with no /usr/bin/paperboat-launcher the CLI sends the example to the browser', {paperboat: '0.2.0-beta.12'});
   expect(viaBrowser, `sent to the browser: ${browserLog()}`).toBe(false);
 });
 
 test('an example is read-only: the banner says so, an edit is refused, Copy gives a folder of your own', async ({open, launcher}, info) => {
   const {id} = EXAMPLE[app()];
-  // Simplicial has no Ctrl K before a station (simplicial#88): open it from the terminal, as `paperboat example open` does
-  const ex = app() === 'simplicial'
-    ? await fromTerminal(launcher, id)
-    : (await openExample(launcher, await open(app()))).page;
+  noStationPage();
+  const ex = (await openExample(launcher, await started(await open(app())))).page;
   const banner = ex.getByRole('note', {name: /an example/});
   await expect(banner).toContainText('read-only');
 
@@ -96,11 +97,11 @@ test('an example is read-only: the banner says so, an edit is refused, Copy give
   await shot(page, info, 'copy');
 });
 
-test('Settings: every dropdown shows a chevron and opens a menu', async ({open, launcher}, info) => {
-  const page = app() === 'simplicial'
-    ? await fromTerminal(launcher, EXAMPLE.simplicial.id)
-    : await open(app());
-  await page.keyboard.press('Control+Comma');
+test('Settings: every dropdown shows a chevron and opens a menu', async ({open}, info) => {
+  noStationPage();
+  const page = await started(await open(app()));
+  await page.getByRole('menubar').getByRole('menuitem', {name: 'File', exact: true}).click();
+  await page.getByRole('menuitem', {name: /^Settings…/}).click();
   const settings = page.getByRole('dialog', {name: 'Settings'});
   await expect(settings).toBeVisible();
   const pages = settings.getByRole('navigation').getByRole('button');

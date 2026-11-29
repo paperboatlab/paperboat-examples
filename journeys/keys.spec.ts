@@ -1,17 +1,19 @@
 // Julix, Malachite, Articula: Settings › Editor › Keys › Vim, then the mode line is one row under the code, `O`
 // inserts and `:w` saves; Edit › Editor keys switches too.
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {Page} from '@playwright/test';
-import {expect, knownBug, openFolder, root, shot, test, type App} from './lib.ts';
+import {expect, openFolder, root, shot, test, type App} from './lib.ts';
 
 // longer than the window: a mode line that floats over the code has code under it
 const more = Array.from({length: 60}, (_, i) => `y${i} = ${i}`);
 /** A file of the user's, and how its code editor is reached. */
-const FILE: Partial<Record<App, {name: string; text: string; note: string; edit: (page: Page) => Promise<unknown>}>> = {
+const FILE: Partial<Record<App, {name: string; text: string; note: string; edit: (page: Page) => Promise<unknown>; pane?: boolean}>> = {
   julix: {name: 'a.jl', note: '# Q', text: `x = 1\n${more.join('\n')}\n`, edit: p => p.getByRole('treeitem', {name: 'a.jl'}).click()},
-  // a note in Live, as it opens: the editor is as tall as the note, and the note scrolls
-  malachite: {name: 'note.md', note: 'Q', text: `# A note\n\nx = 1\n\n${more.join('\n\n')}\n`, edit: p => p.getByRole('treeitem', {name: /note\.md/}).click()},
+  // a note in Live, as it opens: the note is as tall as its text and its pane scrolls (the case paperboat-ui#96 is
+  // about is a cell's own editor; Vim's motions inside a Live cell hand the cursor back to the note, so it isn't here)
+  malachite: {name: 'note.md', note: 'Q', text: `# A note\n\nx = 1\n\n${more.join('\n\n')}\n`, pane: true,
+    edit: p => p.getByRole('treeitem', {name: /note\.md/}).click()},
   articula: {name: 'A.mo', note: '// Q', text: `model A\n  Real x;\n${more.map(l => `  Real ${l.split(' ')[0]};`).join('\n')}\nequation\n  x = 1;\n${more.map(l => `  ${l};`).join('\n')}\nend A;\n`, edit: async p => {
     await expect(async () => {  // a double click opens it, once the class list has loaded behind the row
       await p.getByRole('treeitem').filter({hasText: 'A'}).first().dblclick();
@@ -23,8 +25,9 @@ const FILE: Partial<Record<App, {name: string; text: string; note: string; edit:
 };
 
 test('Vim from Settings: one mode row under the code, insert mode, :w saves; Edit › Editor keys switches', async ({open, launcher}, info) => {
-  const app = info.project.metadata.app as App, {name, text, note, edit} = FILE[app]!;
+  const app = info.project.metadata.app as App, {name, text, note, edit, pane} = FILE[app]!;
   const dir = join(root, 'work', `keys-${app}`), file = join(dir, name);
+  rmSync(dir, {recursive: true, force: true});  // a new folder: no hub or editor settings of an earlier run
   mkdirSync(dir, {recursive: true});
   writeFileSync(file, text);
   const page = await openFolder(launcher, await open(app), dir);
@@ -66,11 +69,28 @@ test('Vim from Settings: one mode row under the code, insert mode, :w saves; Edi
   await page.getByRole('menuitemcheckbox', {name: 'Editor keys: Vim'}).click();
   await expect(mode).toContainText('NORMAL');
 
-  // last, so the rest above still runs: the mode line is one slim row under the code, inside the editor, over no code
+  // last, so the rest above still runs: the mode line is one slim row
   await code.locator('.cm-scroller').evaluate(e => (e.scrollTop = 0, window.scrollTo(0, 0)));
-  if (app === 'malachite') knownBug('paperboat-ui#96', 'in a note, the Vim mode line floats over the text at the foot of the window');
   await shot(page, info);
   const box = (await mode.boundingBox())!, editor = (await code.boundingBox())!;
+  expect(box.height, 'one row').toBeLessThanOrEqual(22);
+  if (pane) {
+    // a note's mode line stays at its pane's foot (malachite#89), and the note's end scrolls clear above it
+    const at = await code.evaluate((ed, row) => {
+      let p = ed.parentElement!;
+      while (p && !/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement!;
+      const foot = p.getBoundingClientRect().bottom;
+      p.scrollTop = p.scrollHeight;
+      const last = [...ed.querySelectorAll('.cm-line')].at(-1)!.getBoundingClientRect();
+      const now = [...ed.querySelectorAll('.cm-vim-panel')].at(-1)!.getBoundingClientRect();
+      return {gap: foot - (row.y + row.height), lastBottom: last.bottom, modeTop: now.top};
+    }, box);
+    await shot(page, info, 'end-of-note');
+    expect(at.gap, "at the pane's foot").toBeLessThanOrEqual(4);
+    expect(at.lastBottom, 'the last line above the mode line, scrolled to the end').toBeLessThanOrEqual(at.modeTop + 1);
+    return;
+  }
+  // under the code, inside its editor, over none of the code one can see
   const covered = await code.evaluate((ed, row) => {
     const view = ed.querySelector('.cm-scroller')!.getBoundingClientRect();
     const top = Math.max(view.top, 0), bottom = Math.min(view.bottom, innerHeight);  // what one can see of the code
@@ -78,7 +98,6 @@ test('Vim from Settings: one mode row under the code, insert mode, :w saves; Edi
       .map(r => ({top: Math.max(r.top, top), bottom: Math.min(r.bottom, bottom)}))
       .filter(r => r.top < r.bottom && r.top < row.y + row.height - 1 && r.bottom > row.y + 1).length;
   }, box);
-  expect(box.height, 'one row').toBeLessThanOrEqual(22);
   expect(covered, 'lines of code under the mode line').toBe(0);
   expect(box.y + box.height, 'inside the editor').toBeLessThanOrEqual(editor.y + editor.height + 1);
 });

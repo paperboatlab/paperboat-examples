@@ -2,7 +2,7 @@
 // window opened the way a user opens it, a screenshot per journey, and expected failures tied to their issue.
 import {_electron as electron, test as base, expect, type ElectronApplication, type Page, type TestInfo} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
-import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -42,10 +42,23 @@ export const env: Record<string, string> = {
   PAPERBOAT_UPDATE_RUNNER: join(root, 'bin/installer'),  // the installer, stubbed: Update now never installs anything
   XDG_DATA_HOME: join(root, 'xdg/data'),
   XDG_CONFIG_HOME: join(root, 'xdg/config'),
+  XDG_RUNTIME_DIR: join(root, 'xdg/run'),  // podman's tmp dir (its pause process, exits, persist): the run's own
 };
-for (const k of ['XDG_RUNTIME_DIR', 'WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM_HINT', 'GITHUB_TOKEN', 'GH_TOKEN']) delete env[k];
+for (const k of ['WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM_HINT', 'GITHUB_TOKEN', 'GH_TOKEN']) delete env[k];
 
-/** The installed CLI, as a user types it. */
+// Never the user's own Paperboat: a run whose socket or home were theirs would stop their paperboatd and sessions.
+{
+  const uid = process.getuid?.() ?? 0, own = [
+    process.env.XDG_RUNTIME_DIR && join(process.env.XDG_RUNTIME_DIR, 'paperboat'), `/tmp/paperboat-${uid}`, `/run/user/${uid}/paperboat`,
+    join(process.env.XDG_DATA_HOME || join(homedir(), '.local/share'), 'paperboat'), join(homedir(), '.local/share/paperboat'),
+  ].filter(Boolean).map(p => resolve(p as string));
+  for (const k of ['PAPERBOAT_RUNTIME_DIR', 'PAPERBOAT_HOME', 'XDG_RUNTIME_DIR'] as const)
+    if (own.includes(resolve(env[k])) || !resolve(env[k]).startsWith(`${root}/`))
+      throw new Error(`refusing to run: ${k}=${env[k]} is not this run's own (${root}); JOURNEYS_ROOT must be a folder of its own`);
+  if ([homedir(), '/', '/tmp'].includes(root)) throw new Error(`refusing to run in ${root}: JOURNEYS_ROOT is wiped`);
+}
+
+/** The installed CLI, as a user types it, always with the run's environment (its own socket, never the user's). */
 export function sh(argv: string[], timeout = 120_000): string {
   return execFileSync(bin, argv, {env, timeout, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 }
@@ -53,9 +66,31 @@ export const json = <T = any>(argv: string[], timeout?: number): T => JSON.parse
 export const browserLog = () => (existsSync(join(root, 'browser.log')) ? readFileSync(join(root, 'browser.log'), 'utf8') : '');
 export const installed = (): Record<string, string> => JSON.parse(readFileSync(join(root, 'apps.json'), 'utf8'));
 
-/** A known bug: the journey runs and must fail until `issue` lands; when it passes, Playwright says so. */
-export function knownBug(issue: string, why: string) {
-  test.fail(true, `${issue}: ${why}`);
+/** Is `a` older than or the same as `b`? Versions as the releases name them: 0.1.0-beta.13 < 0.1.0-beta.14 < 0.1.0. */
+export function atMost(a: string, b: string) {
+  const parts = (v: string) => { const [n, pre] = v.split('-', 2); return {n: n.split('.').map(Number), pre: pre?.split('.') ?? []}; };
+  const x = parts(a), y = parts(b);
+  for (let i = 0; i < 3; i++) if (x.n[i] !== y.n[i]) return x.n[i] < y.n[i];
+  if (!x.pre.length || !y.pre.length) return !x.pre.length ? !y.pre.length : true;  // a release is newer than its betas
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i], q = y.pre[i];
+    if (p === q) continue;
+    if (p === undefined || q === undefined) return p === undefined;
+    return /^\d+$/.test(p) && /^\d+$/.test(q) ? Number(p) < Number(q) : p < q;
+  }
+  return true;
+}
+/** The version installed: an app's, or paperboat's own. */
+export const versionOf = (what: App | 'paperboat') =>
+  what === 'paperboat' ? sh(['--version']).trim().replace(/^paperboat /, '') : installed()[what] ?? '';
+
+/** A known bug in the releases up to `upTo` (e.g. {simplicial: '0.1.0-beta.13'}): called just before the step that
+ *  shows it, the journey must fail there on those builds. A newer build must pass, so a release that carries the fix
+ *  is never held back by the mark. Without `upTo` (not fixed anywhere yet) it applies to every build. */
+export function knownBug(issue: string, why: string, upTo?: Partial<Record<App | 'paperboat', string>>) {
+  const [what, last] = Object.entries(upTo ?? {})[0] ?? [];
+  if (what && !atMost(versionOf(what as App), last!)) return;
+  test.fail(true, `${issue}${what ? ` (${what} ≤ ${last})` : ''}: ${why}`);
 }
 
 export async function shot(page: Page, info: TestInfo, name = 'end') {
@@ -97,16 +132,27 @@ async function ready(page: Page) {
 }
 
 /** Simplicial's stations and pages, and Julix's sharing, meet in /tmp/paperboat-runtime and on ports 51301–51312,
- *  for every Paperboat on the machine: the apps of this run's others there (a desktop's own), or '' when none. */
-export function foreignApps() {
+ *  for every Paperboat on the machine (simplicial and julix fix the path): the apps of this run's others there (a
+ *  desktop's own), or '' when none. */
+function foreignApps() {
   const dir = '/tmp/paperboat-runtime';
   if (!existsSync(dir)) return '';
   return readdirSync(dir).filter(f => f.endsWith('.json')).filter(f => {
     try {
       const pid = JSON.parse(readFileSync(join(dir, f), 'utf8')).pid as number;
-      return existsSync(`/proc/${pid}`) && !readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes(root);
+      return existsSync(`/proc/${pid}`) && !readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes(`${root}/`);
     } catch { return false; }
   }).join(', ');
+}
+
+/** A journey that meets other Paperboat apps on this machine (foreignApps): it fails, saying so, unless the run was
+ *  told to leave it out (JOURNEYS_SKIP=simplicial,together, never in CI). No skip depends on what else runs. */
+export function needsMachineToItself() {
+  const others = foreignApps(), project = test.info().project.name;
+  if (!others) return;
+  if (!process.env.CI && (process.env.JOURNEYS_SKIP ?? '').split(',').includes(project))
+    test.skip(true, `JOURNEYS_SKIP: other Paperboat apps share /tmp/paperboat-runtime here (${others})`);
+  throw new Error(`other Paperboat apps share /tmp/paperboat-runtime and the station ports here (${others}): stop them, or set JOURNEYS_SKIP=${project}`);
 }
 
 /** The system's folder and file dialogs answer `path` (Playwright can't drive a native dialog). */
@@ -141,10 +187,19 @@ export async function stopAll() {
   await expect.poll(() => json<unknown[]>(['session', 'list']).length, {timeout: 30_000}).toBe(0);
 }
 
+/** Each project starts as a new user would: no recent files or hubs, no app settings or page storage (the apps share these, so
+ *  one project's folders would show on the next one's Start page). Installs, images and package folders stay. */
+function freshUser() {
+  // launcher/: the Launcher's userData, where every app window keeps its page storage
+  for (const f of ['recent.json', 'hubs.toml', 'hubs', 'launcher']) rmSync(join(env.PAPERBOAT_HOME, f), {recursive: true, force: true});
+  rmSync(join(env.XDG_CONFIG_HOME, 'paperboat'), {recursive: true, force: true});
+}
+
 type Fixtures = {launcher: ElectronApplication};
 export const test = base.extend<{open: (app: App) => Promise<Page>}, Fixtures>({
   // the Launcher, started as its desktop entry starts it: one per worker, the apps stopped with it
   launcher: [async ({}, use) => {
+    freshUser();
     const app = await electron.launch({executablePath: launcherBin, args: ['--no-sandbox', '--disable-gpu', '--ozone-platform=x11'], env, timeout: 60_000});
     await app.firstWindow();
     await use(app);

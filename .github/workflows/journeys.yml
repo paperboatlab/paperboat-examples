@@ -17,9 +17,9 @@ on:
         type: string
         required: true
       ref:
-        description: "the journeys' version (a ref of paperboat-examples)"
+        description: "the journeys' version: the same tag or SHA the caller pins this workflow to, so specs and workflow match"
         type: string
-        default: dev
+        required: true
   workflow_dispatch:
     inputs:
       versions:
@@ -47,10 +47,11 @@ jobs:
     steps:
       # each app's own journeys, Julix's and Simplicial's together, the Launcher's with paperboat
       - id: p
+        env: { APP: "${{ inputs.app || 'paperboat' }}" }
         run: |
-          case "${{ inputs.app || 'paperboat' }}" in
-            simplicial|julix) p='["${{ inputs.app }}","together"]' ;;
-            malachite|articula) p='["${{ inputs.app }}"]' ;;
+          case "$APP" in
+            simplicial|julix) p="[\"$APP\",\"together\"]" ;;
+            malachite|articula) p="[\"$APP\"]" ;;
             *) p='["simplicial","julix","malachite","articula","together","launcher"]' ;;
           esac
           echo "projects=$p" >> "$GITHUB_OUTPUT"
@@ -73,7 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          repository: paperboatlab/paperboat-examples   # a caller's run checks out dev (inputs.ref), not its own repository
+          repository: paperboatlab/paperboat-examples   # a caller's run checks out its pin (inputs.ref), not its own repository
           ref: ${{ inputs.ref }}
       # off the checkout (an example's folder is read-only to the apps): the run, and the package folders kept between runs
       - run: echo "JOURNEYS_ROOT=$RUNNER_TEMP/journeys-run" >> "$GITHUB_ENV" && echo "JOURNEYS_DEPS=$RUNNER_TEMP/journeys-deps" >> "$GITHUB_ENV"
@@ -86,7 +87,11 @@ jobs:
           podman run --rm docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b \
             python3 -c "import socket; print('containers resolve github.com:', socket.gethostbyname('github.com'))"
       # the newest releases (or the versions asked for), then the calling run's own files over them
-      - run: journeys/fetch.sh "$JOURNEYS_DIST" ${{ inputs.versions }}
+      - env: { VERSIONS: "${{ inputs.versions }}" }
+        run: |
+          # shellcheck disable=SC2086 # the versions are words
+          journeys/fetch.sh "$JOURNEYS_DIST" $VERSIONS | tee fetched.txt
+          { echo '### Installed'; echo; echo '| release | |'; echo '| --- | --- |'; sed 's/^\(.*\) \(.*\)$/| \1 | \2 (fetched) |/' fetched.txt; } >> "$GITHUB_STEP_SUMMARY"
       - if: inputs.artifacts
         uses: actions/download-artifact@v4
         with: { pattern: "${{ inputs.artifacts }}", path: own, merge-multiple: true }
@@ -96,6 +101,7 @@ jobs:
             [ -e "$f" ] || continue
             n=$(basename "$f") && rm -f "$JOURNEYS_DIST/${n%%-[0-9]*}"-[0-9]*
             cp "$f" "$JOURNEYS_DIST"/
+            echo "| $n | this run's own build |" >> "$GITHUB_STEP_SUMMARY"
           done
           ls -l "$JOURNEYS_DIST"
       # the runtimes' package folders (Julia's precompiled JulixPlot) of earlier runs, keyed by the Manifests they hold
@@ -107,6 +113,9 @@ jobs:
       - run: npm ci
         working-directory: journeys
       - run: xvfb-run -a npx playwright test --project ${{ matrix.project }}
+        working-directory: journeys
+      - if: always() && matrix.project == 'malachite'  # TEMPORARY (malachite#93): Malachite's Julia leases by hand
+        run: JOURNEYS_REUSE=1 node --experimental-strip-types diag-julia.ts || true
         working-directory: journeys
       - if: success()  # a failed run's package folders may be half installed
         uses: actions/cache/save@v4
