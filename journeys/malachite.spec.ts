@@ -1,8 +1,8 @@
-// Malachite: a note's Python and Julia cells run, and a JulixPlot figure renders.
-import {cpSync, mkdirSync, writeFileSync} from 'node:fs';
+// Malachite: a note's Python and Julia cells run, and a JulixPlot figure renders; a note's table and diagram edit in place.
+import {cpSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {ElectronApplication, Page} from '@playwright/test';
-import {examples, expect, openFolder, root, shot, test} from './lib.ts';
+import {examples, expect, knownBug, openFolder, root, shot, test} from './lib.ts';
 
 const NOTE = `# Cells
 
@@ -55,5 +55,56 @@ test('a note: a Julia cell runs, and a JulixPlot figure renders', async ({open, 
   const figures = () => note.evaluate(n => [...n.querySelectorAll('svg, canvas, img')].filter(e => e.getBoundingClientRect().width > 200).length);
   await expect.poll(figures, {message: 'a figure in the note'}).toBeGreaterThan(0);
   await page.mouse.wheel(0, 400);
+  await shot(page, info);
+});
+
+const TOOLS = `# Tools
+
+| Step | Valve | Level (cm) |
+| ---- | :---: | ---------: |
+| Fill | open  |         42 |
+| Hold | shut  |          9 |
+
+![The steps](diagrams/tools-1.diagram.svg)
+`;
+/** The diagram the note shows: a .diagram.svg as Malachite writes it (the picture, its shapes in the metadata). */
+const DIAGRAM = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-16 -16 328 76\" width=\"328\" height=\"76\">\n<style>\n.s{fill:#ffffff;stroke:#45524d;stroke-width:1.5}\n.label .s{fill:none;stroke:none}\n.w{fill:none;stroke:#5f6d68;stroke-width:1.5}\n.ah{fill:#5f6d68}\ntext{fill:#1c2321;font:13px system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;text-anchor:middle}\n.wl{font-size:12px;fill:#4d5a55}\n@media (prefers-color-scheme: dark){.s{fill:#1e2422;stroke:#a3b1ac}.w{stroke:#8e9c97}.ah{fill:#8e9c97}text{fill:#e4ebe8}.wl{fill:#a3b1ac}}\n</style>\n<metadata id=\"malachite-diagram\">\n{\"malachite-diagram\":1,\"shapes\":[\n{\"id\":\"n1\",\"kind\":\"box\",\"x\":0,\"y\":0,\"w\":120,\"h\":44,\"text\":\"Fill\"},\n{\"id\":\"n2\",\"kind\":\"box\",\"x\":176,\"y\":0,\"w\":120,\"h\":44,\"text\":\"Hold\"}\n],\"arrows\":[\n{\"from\":\"n1\",\"to\":\"n2\",\"text\":\"\"}\n]}\n</metadata>\n<defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path class=\"ah\" d=\"M0 1 9 5 0 9z\"/></marker></defs>\n<g><path class=\"w\" d=\"M120 22H176\" marker-end=\"url(#ah)\"/></g>\n<g class=\"box\"><rect class=\"s\" x=\"0\" y=\"0\" width=\"120\" height=\"44\" rx=\"6\"/><text y=\"26.5\"><tspan x=\"60\">Fill</tspan></text></g>\n<g class=\"box\"><rect class=\"s\" x=\"176\" y=\"0\" width=\"120\" height=\"44\" rx=\"6\"/><text y=\"26.5\"><tspan x=\"236\">Hold</tspan></text></g>\n</svg>\n";
+
+test('a note: a table cell edits in place, a diagram gets a box; both are kept after a reload', async ({open, launcher}, info) => {
+  knownBug('malachite#64', 'the table grid and the quick diagram (malachite#97, #100) are newer than this Malachite', {malachite: '0.1.0-beta.17'});
+  const hub = join(root, 'work', 'tools'), note = join(hub, 'tools.md'), svg = join(hub, 'diagrams', 'tools-1.diagram.svg');
+  mkdirSync(join(hub, 'diagrams'), {recursive: true});
+  writeFileSync(note, TOOLS);
+  writeFileSync(svg, DIAGRAM);
+  const page = await openFolder(launcher, await open('malachite'), hub);
+  await page.getByRole('treeitem', {name: /tools\.md/}).click();
+
+  // the table is a grid in Live: a cell typed in, the note still an aligned pipe table
+  const grid = page.locator('.cm-table table');
+  await grid.locator('td').first().click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' to the line');
+  await expect.poll(() => readFileSync(note, 'utf8'), {message: 'the cell saved, the table aligned'}).toContain('| Fill to the line | open  |         42 |');
+
+  // the diagram: Edit on its picture, a box drawn and typed, Done writes the file
+  await page.locator('.dg-fig').getByRole('button', {name: 'Edit'}).click();
+  const surface = page.locator('.dg-surf');
+  await surface.getByText('2 shapes').waitFor();
+  await surface.getByRole('button', {name: /^Box/}).click();
+  await surface.locator('.dg-canvas').scrollIntoViewIfNeeded();
+  const canvas = (await surface.locator('.dg-canvas').boundingBox())!;
+  await page.mouse.click(canvas.x + canvas.width / 2, canvas.y + 40);   // empty canvas above the two boxes
+  await surface.locator('input.dg-in').fill('Drain');
+  await page.keyboard.press('Enter');
+  await surface.getByText('3 shapes').waitFor();
+  await surface.getByRole('button', {name: /^Done/}).click();
+  await expect.poll(() => readFileSync(svg, 'utf8'), {message: 'the box saved in the diagram'}).toContain('"text":"Drain"');
+
+  // after a reload: the cell and the box are there
+  await page.reload();
+  await page.getByRole('treeitem', {name: /tools\.md/}).click();
+  await expect(page.locator('.cm-table td').first()).toHaveText('Fill to the line');
+  await page.locator('.dg-fig').getByRole('button', {name: 'Edit'}).click();
+  await expect(page.locator('.dg-surf .dg-n', {hasText: 'Drain'})).toBeVisible();
   await shot(page, info);
 });

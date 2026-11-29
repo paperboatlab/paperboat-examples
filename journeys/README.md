@@ -10,7 +10,7 @@ nightly against the newest betas, and on demand with versions.
 | every app | no file: the Start page (Simplicial: the station picker, with Open .pst); Ctrl K › Open example: in a Paperboat window, read-only, an edit refused, Copy gives a folder of your own; Settings: every dropdown has a chevron and opens a menu |
 | `julix`, `malachite`, `articula` | Settings › Editor › Keys › Vim: the mode line one row and over no code (a note: at its pane's foot, the end scrolls clear), insert mode, `:w` saves; Edit › Editor keys |
 | `julix` | a folder's Julia session ready shortly after it opens, the first figure |
-| `malachite` | a Python cell runs; a Julia cell runs and a JulixPlot figure renders (skipped on CI runners: malachite#93) |
+| `malachite` | a Python cell runs; a Julia cell runs and a JulixPlot figure renders (skipped on CI runners: malachite#93); a note's table: a cell typed in the Live grid, and its diagram: Edit, a box drawn, Done, both still there after a reload (malachite#64, #45) |
 | `articula` | Check a model, Export station makes a .pst |
 | `together` | k = 2.5 in Julix shows in Simplicial with no station (Variables › From Julix); a flow opened on a station lists k in its variable dropdown, a mouse click binds it, a run uses it |
 | `launcher` | the Toolkits page; Check for updates, and Update now runs the installer (a stub) |
