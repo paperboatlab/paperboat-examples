@@ -11,7 +11,7 @@ tags: [e4, lqr, redesign]
 # E4: the LQR redesigned on the identified model
 
 The same Julix scripts as E1, the same weights, on `flows/out/identified.toml` ([[e3-greybox]]):
-`LQR_PARAMS=identified` for `design/lqr.jl` and `design/trajectory.jl`.
+`LQR_PARAMS=identified` for [[design/lqr.jl]] and [[design/trajectory.jl]].
 
 $$
 K = [-9.65,\ -80.8,\ -4.01,\ -7.58]
@@ -37,8 +37,9 @@ same 6 V, the pendulum leaning 11.1° instead of 14.0°.
 
 ![[pendulum-error.svg|The pendulum off its plan: E1 against E4 and E5]]
 
+![[tools/notebook.jl]]
+
 ```julia
-include("../tools/notebook.jl")
 figures("../runs/2026-11-20_e4-lqr-identified/run.csv", "../design/out/trajectory-identified.csv")
 ```
 

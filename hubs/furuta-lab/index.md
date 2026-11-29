@@ -22,20 +22,20 @@ LQR redesigned on the identified model does better still (1.6°). See [[report]]
 Nothing here has to run in sequence; this is the order the study went in, and the order to read it.
 
 1. **The rig.** [[rig-datasheet]]: what bench 3 is, the datasheet's numbers. The model in Articula:
-   `model/Furuta.mo` (`Furuta.Pendulum`, MultiBody; `Furuta.Rig`, the bench as the lab has it),
+   [[model/Furuta.mo]] (`Furuta.Pendulum`, MultiBody; `Furuta.Rig`, the bench as the lab has it),
    and the station Articula generated from it, `stations/furuta-rig/`.
 2. **The plan.** [[hypothesis]], and how every closed-loop run is done: [[protocol-balance-move]].
-3. **Design on the datasheet.** Julix: `design/lqr.jl` (the gain) and `design/trajectory.jl` (the
+3. **Design on the datasheet.** Julix: [[design/lqr.jl]] (the gain) and [[design/trajectory.jl]] (the
    planned move, the state and the voltage). Outputs in `design/out/`.
 4. **E1, the baseline.** [[e1-lqr-datasheet]]: the datasheet's LQR on the rig. Simplicial:
-   `flows/e1-lqr-datasheet.psf`.
-5. **E2, excitation.** [[e2-excitation]]: two runs to fit and to check a model. `flows/excite.psf`.
+   [[flows/e1-lqr-datasheet.psf]].
+5. **E2, excitation.** [[e2-excitation]]: two runs to fit and to check a model. [[flows/excite.psf]].
 6. **E3, the grey-box estimate.** [[e3-greybox]]: six parameters fitted, the model checked on the
-   other run. `flows/estimate.psf` (the nlp block on `flows/greybox.nlp.json`); the result in
+   other run. [[flows/estimate.psf]] (the nlp block on [[flows/greybox.nlp.json]]); the result in
    `flows/out/identified.toml`.
 7. **E4, the LQR redesigned.** [[e4-lqr-identified]]: the same Julix scripts on the identified model.
-8. **E5, MPC.** [[e5-mpc]]: the control toolkit's mpc block on the identified model. `flows/mpc.psf`,
-   its model `flows/mpc.json`.
+8. **E5, MPC.** [[e5-mpc]]: the control toolkit's mpc block on the identified model. [[flows/mpc.psf]],
+   its model [[flows/mpc.json]].
 9. **The report.** [[report]]. Open questions: [[issue-arm-hunting]], [[issue-km-bias]].
 
 ## Files

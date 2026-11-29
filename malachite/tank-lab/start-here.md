@@ -15,10 +15,10 @@ A small lab notebook: one tank, its level held by a PI controller on a pump. Ope
 
 What each note shows:
 
-- [[step-response-5cm]]: a picture and a video embedded, math, and code cells that run in Python and
-  Julia sessions ([[step-response-5cm#Run|the run]]).
+- [[step-response-5cm]]: a picture and a video embedded, math, the hub's `.jl` and `.py` files as run
+  cards, and code cells that run in Python and Julia sessions ([[step-response-5cm#Run|the run]]).
 - [[protocol-level-sensor]]: a PDF embedded, a numbered protocol.
-- [[sensor-drift]]: a table, tags written inline, a folded callout.
+- [[sensor-drift]]: a table, tags written inline, a folded callout, a Julia file as a run card.
 - [[tank-characterisation-v2]]: a table with aligned columns and a diagram.
 - [[pump-check]]: the plainest note; every note above links to another, so each has backlinks.
 

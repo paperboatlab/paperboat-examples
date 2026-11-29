@@ -4,10 +4,10 @@
     "README.md": [],
     "projects/tank-level/notes/protocol-level-sensor.md": ["projects/tank-level/tank-level.md", "projects/tank-level/media/level-sensor-datasheet.pdf"],
     "projects/tank-level/notes/pump-check.md": ["projects/tank-level/notes/step-response-5cm.md"],
-    "projects/tank-level/notes/sensor-drift.md": ["projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/media/level-sensor-datasheet.pdf"],
-    "projects/tank-level/notes/step-response-5cm.md": ["projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/pump-check.md", "projects/tank-level/media/tank-rig.jpg", "projects/tank-level/media/step-5cm.webm", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/notes/tank-characterisation-v2.md"],
-    "projects/tank-level/notes/tank-characterisation-v2.md": ["projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/pump-check.md"],
-    "projects/tank-level/tank-level.md": ["projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/pump-check.md", "projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/sensor-drift.md"],
+    "projects/tank-level/notes/sensor-drift.md": ["projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/calibrate.jl", "projects/tank-level/media/level-sensor-datasheet.pdf"],
+    "projects/tank-level/notes/step-response-5cm.md": ["projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/pump-check.md", "projects/tank-level/media/tank-rig.jpg", "projects/tank-level/identify.jl", "projects/tank-level/media/step-5cm.webm", "projects/tank-level/step_metrics.py", "projects/tank-level/svgplot.py", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/notes/tank-characterisation-v2.md"],
+    "projects/tank-level/notes/tank-characterisation-v2.md": ["projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/pump-check.md", "projects/tank-level/sweep.jl"],
+    "projects/tank-level/tank-level.md": ["projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/pump-check.md", "projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/calibrate.jl", "projects/tank-level/identify.jl", "projects/tank-level/sweep.jl", "projects/tank-level/step_metrics.py", "projects/tank-level/svgplot.py"],
     "start-here.md": ["projects/tank-level/tank-level.md", "projects/tank-level/notes/step-response-5cm.md", "projects/tank-level/notes/protocol-level-sensor.md", "projects/tank-level/notes/sensor-drift.md", "projects/tank-level/notes/tank-characterisation-v2.md", "projects/tank-level/notes/pump-check.md"]
   },
   "backlinks": {
@@ -35,7 +35,7 @@
     "projects/tank-level/notes/protocol-level-sensor.md": 0,
     "projects/tank-level/notes/pump-check.md": 0,
     "projects/tank-level/notes/sensor-drift.md": 0,
-    "projects/tank-level/notes/step-response-5cm.md": 3,
+    "projects/tank-level/notes/step-response-5cm.md": 2,
     "projects/tank-level/notes/tank-characterisation-v2.md": 0,
     "projects/tank-level/tank-level.md": 0,
     "start-here.md": 0

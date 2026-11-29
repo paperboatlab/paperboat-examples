@@ -21,7 +21,9 @@ Seen first in [[step-response-5cm]], above 8 cm. Check against [[protocol-level-
 | 11.0 | 11.111 | +1.1 |
 | 12.0 | 12.151 | +1.5 |
 
-From `calibrate.jl`, which fits a line with a hinge near 8 cm.
+From the calibration, which fits a line with a hinge near 8 cm:
+
+![[calibrate.jl]]
 
 > [!bug]- Suspected cause
 > [[level-sensor-datasheet.pdf|The datasheet]]: its accuracy changes at 8 cm, to 1 % of the reading above.

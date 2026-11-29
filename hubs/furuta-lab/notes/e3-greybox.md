@@ -27,9 +27,9 @@ pendulum's own inertia follows as a rod, $J_p = m_p L_p^2/12$.
 3. Minimize their weighted sum of squares over the six parameters, each scaled by its datasheet
    value, within 0.5–2× (0–20 mN m for $f_c$).
 
-In Simplicial this is `flows/estimate.psf`: a Step flow, start → the optimization toolkit's
+In Simplicial this is [[flows/estimate.psf]]: a Step flow, start → the optimization toolkit's
 **nlp** block (Ipopt) on `flows/greybox.nlp.json` → a display of x. The problem file is written by
-`tools/identify.jl` from the run; the same script solves it by Levenberg–Marquardt, which is what
+[[tools/identify.jl]] from the run; the same script solves it by Levenberg–Marquardt, which is what
 `flows/out/identified.toml` records. (The nlp block needs an optimization toolkit built with Ipopt;
 not every Simplicial has one yet.)
 
