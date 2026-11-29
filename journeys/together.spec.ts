@@ -1,5 +1,6 @@
-// Simplicial and Julix together: k = 2.5 typed in Julix shows in Simplicial's variable dropdown with no station running,
-// a mouse click binds it; and a flow on a station runs with it.
+// Simplicial and Julix together: k = 2.5 typed in Julix shows in Simplicial with no station running (From Julix: without
+// a station a flow's blocks are unknown, so nothing binds); a flow on a station lists k in its variable dropdown, a
+// mouse click binds it, and a run uses it.
 // Both apps find each other through /tmp/paperboat-runtime, shared by every Paperboat on the machine: with another
 // Paperboat's apps there, these fail saying so (or are left out with JOURNEYS_SKIP=together), never reach into them.
 import {mkdirSync, writeFileSync} from 'node:fs';
@@ -46,7 +47,7 @@ async function bindK(page: Page, info: TestInfo) {
   await page.keyboard.press('Escape');
 }
 
-test('k = 2.5 in Julix shows in Simplicial with no station running, and a mouse click binds it', async ({open, launcher}, info) => {
+test('k = 2.5 in Julix shows in Simplicial with no station running', async ({open, launcher}, info) => {
   test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   knownBug('simplicial#88', 'its windows never draw a flow without a station', {simplicial: '0.1.0-beta.13'});
@@ -56,12 +57,14 @@ test('k = 2.5 in Julix shows in Simplicial with no station running, and a mouse 
   expect(sh(['session', 'list']), 'a station runs').not.toMatch(/scratchpad/);
   // the flow without a station: what its splash's "Open without a station" opens
   await page.goto(new URL('/?open=:live.psf&nostation=1', page.url()).href);
-  await expect(page.locator('.var-group[aria-label="From Julix"]')).toContainText('k', {timeout: 60_000});
-  await bindK(page, info);
+  // without a station a flow's blocks are unknown (no params to bind): k is listed From Julix, read-only
+  const fromJulix = page.locator('.var-group[aria-label="From Julix"]');
+  await expect(fromJulix).toContainText('k', {timeout: 60_000});
+  await expect(fromJulix).toContainText('2.5');
   await shot(page, info);
 });
 
-test('a flow opened on a station runs with Julix\'s k', async ({open, launcher}, info) => {
+test('a flow opened on a station lists Julix\'s k in its variable dropdown, a mouse click binds it, a run uses it', async ({open, launcher}, info) => {
   test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   const since = browserLog().length;

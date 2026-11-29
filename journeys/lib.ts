@@ -60,6 +60,10 @@ for (const [dir, what] of [[root, 'JOURNEYS_ROOT'], [runtimeDir, 'runtime dir'],
     throw new Error(`refusing: ${what} ${dir} exists and isn't a journeys run's (no ${MARK}); choose a new path or remove it yourself`);
 }
 
+/** WebGL without a GPU (Xvfb, a CI runner): Chromium's software renderer, as on a machine with no usable GPU. Simplicial's
+ *  pages draw with WebGL; with --disable-gpu they would have none. */
+const gl = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
 /** The installed CLI, as a user types it, always with the run's environment (its own socket, never the user's). */
 export function sh(argv: string[], timeout = 120_000): string {
   return execFileSync(bin, argv, {env, timeout, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
@@ -118,7 +122,7 @@ export async function windowAt(launcher: ElectronApplication, match: RegExp, o: 
     const sent = browserLog().slice(since).split('\n').findLast(l => match.test(l));
     if (sent) {
       const next = launcher.waitForEvent('window', {predicate: p => match.test(p.url()), timeout: 30_000});
-      execFileSync(launcherBin, ['--no-sandbox', '--disable-gpu', '--ozone-platform=x11', '--open', sent.trim(), '--title', title], {env, timeout: 30_000});
+      execFileSync(launcherBin, ['--no-sandbox', ...gl, '--ozone-platform=x11', '--open', sent.trim(), '--title', title], {env, timeout: 30_000});
       return {page: await ready(await next), viaBrowser: true};
     }
     await new Promise(r => setTimeout(r, 250));
@@ -202,7 +206,7 @@ export const test = base.extend<{open: (app: App) => Promise<Page>}, Fixtures>({
   // the Launcher, started as its desktop entry starts it: one per worker, the apps stopped with it
   launcher: [async ({}, use) => {
     freshUser();
-    const app = await electron.launch({executablePath: launcherBin, args: ['--no-sandbox', '--disable-gpu', '--ozone-platform=x11'], env, timeout: 60_000});
+    const app = await electron.launch({executablePath: launcherBin, args: ['--no-sandbox', ...gl, '--ozone-platform=x11'], env, timeout: 60_000});
     await app.firstWindow();
     await use(app);
     await stopAll();

@@ -46,7 +46,10 @@ export function endRun() {
 
 export default async function setup() {
   // JOURNEYS_REUSE=1: the last run's install as it is (writing a journey); its paperboatd starts on demand
-  if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) return;
+  if (process.env.JOURNEYS_REUSE && existsSync(join(root, 'apps.json'))) {
+    if (!existsSync(runtimeDir)) claim(runtimeDir, 'runtime dir');  // released by the last run's end: podman needs it, marked
+    return;
+  }
   endRun();  // the last run's, if it didn't end
   // its podman store holds files under sub-uids (the images' layers): removed in its own user namespace, with the
   // run's own storage.conf and runtime dir, then that namespace's pause process ends too

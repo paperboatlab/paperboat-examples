@@ -12,7 +12,7 @@ nightly against the newest betas, and on demand with versions.
 | `julix` | a folder's Julia session ready shortly after it opens, the first figure |
 | `malachite` | a Python cell runs; a Julia cell runs and a JulixPlot figure renders (skipped on CI runners: malachite#93) |
 | `articula` | Check a model, Export station makes a .pst |
-| `together` | k = 2.5 in Julix shows in Simplicial's variable dropdown with no station, a mouse click binds it; a flow opened on a station runs with it |
+| `together` | k = 2.5 in Julix shows in Simplicial with no station (Variables › From Julix); a flow opened on a station lists k in its variable dropdown, a mouse click binds it, a run uses it |
 | `launcher` | the Toolkits page; Check for updates, and Update now runs the installer (a stub) |
 
 A journey that fails because of a known bug is marked `knownBug(issue, why, {app: lastVersionWithTheBug})`, just
