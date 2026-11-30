@@ -107,6 +107,9 @@ export default async function setup() {
   // ended badly leaves nothing another run trips on (the images are pulled again, by digest)
   writeFileSync(join(root, 'xdg/config/containers/storage.conf'), `[storage]\ndriver = "overlay"\ngraphroot = "${join(root, 'storage')}"\nrunroot = "${join(root, 'podman')}"\n`);
 
+  // before anything starts paperboatd: the podman it runs is the run's own store, never the user's
+  const graph = execFileSync('podman', ['info', '--format', '{{.Store.GraphRoot}}'], {env, encoding: 'utf8', timeout: 60_000}).trim();
+  if (graph !== join(root, 'storage')) throw new Error(`refusing: podman's store is ${graph}, not the run's ${join(root, 'storage')}`);
   // a fresh paperboatd on this run's socket, then the apps (each pulls its runtimes' pinned images)
   console.log(sh(['--version']).trim(), '·', JSON.stringify(apps));
   sh(['runtime', 'list']);

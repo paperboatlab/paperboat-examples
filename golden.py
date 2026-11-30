@@ -205,6 +205,9 @@ def main() -> int:
     update, listing, strict = "--update" in args, "--list" in args, "--strict" in args
     args = [a for a in args if a not in ("--update", "--list", "--strict")]
     counts = {"ok": 0, "FAIL": 0, "skip": 0, "pending": 0}
+    # the stations lease runtimes from paperboatd (podman): a sandbox's own, never yours (scripts/golden.sh makes one)
+    if not listing and os.name != "nt" and subprocess.run([str(REPO / "scripts" / "sandbox.sh"), "--check"]).returncode != 0:
+        return 2
     for example in find(args):
         name = example.relative_to(REPO).as_posix() if example.is_relative_to(REPO) else str(example)
         manifest = tomllib.loads((example / "example.toml").read_text())

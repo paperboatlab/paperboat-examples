@@ -46,10 +46,13 @@ export const env: Record<string, string> = {
   PAPERBOAT_UPDATE_SYSTEM: 'rpm x86_64 cli devel launcher',  // installed from the rpms, as a Fedora user has it
   PAPERBOAT_UPDATE_RUNNER: join(root, 'bin/installer'),  // the installer, stubbed: Update now never installs anything
   XDG_DATA_HOME: join(root, 'xdg/data'),
-  XDG_CONFIG_HOME: join(root, 'xdg/config'),
+  XDG_CONFIG_HOME: join(root, 'xdg/config'),  // podman's storage.conf and containers.conf: the run's (setup.ts)
+  XDG_STATE_HOME: join(root, 'xdg/state'),
   XDG_RUNTIME_DIR: runtimeDir,  // podman's tmp dir (its pause process, netns, exits, persist): the run's own
 };
 for (const k of ['WAYLAND_DISPLAY', 'XDG_SESSION_TYPE', 'ELECTRON_OZONE_PLATFORM_HINT', 'GITHUB_TOKEN', 'GH_TOKEN']) delete env[k];
+// podman's config is the run's own (XDG_CONFIG_HOME), not one these name: another store, or a podman service's
+for (const k of ['CONTAINERS_STORAGE_CONF', 'CONTAINERS_CONF', 'CONTAINERS_CONF_OVERRIDE', 'CONTAINER_HOST', 'CONTAINER_CONNECTION', 'DOCKER_HOST', 'PAPERBOAT_LAUNCHER_SOCKET']) delete env[k];
 
 // Never the user's own: every folder the run writes or wipes must be a run's own (owned.ts). An existing JOURNEYS_ROOT,
 // runtime dir or JOURNEYS_DEPS without a run's marker is refused before anything runs, and nothing is ever deleted

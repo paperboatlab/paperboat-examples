@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# usage: scripts/sandbox.sh <dir> <command>... | scripts/sandbox.sh --check : run a command against a private podman and paperboatd under <dir>
+# usage: scripts/sandbox.sh <dir> <command>... | scripts/sandbox.sh -- <command>... | scripts/sandbox.sh --check : run a command against a private podman and paperboatd under <dir>
 # <dir> gets its own podman store, PAPERBOAT_RUNTIME_DIR, PAPERBOAT_HOME, XDG_DATA_HOME, XDG_STATE_HOME, XDG_CONFIG_HOME
 # and TMPDIR, and XDG_RUNTIME_DIR is a folder of its own (/run/user/<uid>/pb-sandbox/<id>): nothing touches your own
 # containers, images, daemon or Paperboat data. --check (what the podman and paperboatd scripts call first) fails unless all of them are in one.
+# -- (what `npm test` and the test scripts use): the sandbox you are in, else this checkout's own in ~/.cache/pbs/<id>.
 set -euo pipefail
 vars=(PAPERBOAT_RUNTIME_DIR PAPERBOAT_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CONFIG_HOME TMPDIR)
 # your own places, whatever the environment says: a sandbox must be none of them and inside none of them
@@ -34,6 +35,13 @@ if [ "${1:-}" = --check ]; then
   exit 0
 fi
 
+if [ "${1:-}" = -- ]; then
+  # kept between runs (its images) and off /tmp (they don't fit); one per checkout, so two never share a paperboatd;
+  # a short path: a lease's socket in TMPDIR must fit in 108 bytes
+  shift
+  checkout=$(cd "$(dirname "$0")/.." && pwd -P)
+  set -- "${PAPERBOAT_SANDBOX:-${XDG_CACHE_HOME:-$HOME/.cache}/pbs/$(printf %s "$checkout" | sha256sum | cut -c1-8)}" "$@"
+fi
 [ $# -ge 2 ] || { sed -n 2p "$0" >&2; exit 2; }
 dir=$(realpath -m "$1"); shift
 private "$dir" || { echo "sandbox.sh: $dir can't be a sandbox (one of your own places)" >&2; exit 2; }
@@ -60,5 +68,5 @@ CONF
 export PAPERBOAT_SANDBOX=$dir CONTAINERS_STORAGE_CONF=$dir/storage.conf CONTAINERS_CONF_OVERRIDE=$dir/containers.conf
 export PAPERBOAT_RUNTIME_DIR=$dir/paperboat PAPERBOAT_HOME=$dir/home TMPDIR=$dir/tmp XDG_RUNTIME_DIR=$run
 export XDG_DATA_HOME=$dir/data XDG_STATE_HOME=$dir/state XDG_CONFIG_HOME=$dir/config
-unset CONTAINER_HOST DBUS_SESSION_BUS_ADDRESS
+unset CONTAINER_HOST DBUS_SESSION_BUS_ADDRESS PAPERBOAT_LAUNCHER_SOCKET  # a Launcher's socket: the user's own
 exec "$@"
