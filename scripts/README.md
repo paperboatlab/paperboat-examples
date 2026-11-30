@@ -4,7 +4,7 @@ What CI runs (`.github/workflows/golden.yml`), runnable locally with the same fl
 
 | script | what | when |
 | --- | --- | --- |
-| `sandbox.sh <dir> <command>...` | a command against a private podman store, `PAPERBOAT_RUNTIME_DIR` and `TMPDIR` under `<dir>` | around `golden.sh`, which refuses to run without it |
+| `sandbox.sh <dir> <command>...` | a command against a private podman store, `PAPERBOAT_RUNTIME_DIR`, `PAPERBOAT_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CONFIG_HOME` and `TMPDIR` under `<dir>`, and its own `XDG_RUNTIME_DIR` in `/run/user/<uid>/pb-sandbox` | around `golden.sh`, which refuses to run without it |
 | `golden.sh <folder>/...` | `golden.py --strict` over some groups | `scripts/sandbox.sh ../pb-sandbox scripts/golden.sh julix/` |
 | `fetch-paperboat.sh <dir> [<tag>]` | paperboat and paperboatd from a release's rpm, unpacked | before `golden.sh simplicial/` without an installed paperboat |
 | `omc-docker.sh <bin> <home>` (in a sandbox) | an `omc` that runs OpenModelica's image | before `golden.sh modelica/` or `hubs/` without omc |
