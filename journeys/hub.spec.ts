@@ -23,8 +23,9 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
     await page.goto(new URL('/?open=:watering.psf', page.url()).href);
     await expect(banner(page)).toContainText('read-only', {timeout: 60_000});
-    await page.keyboard.press('r');
+    await page.getByRole('button', {name: 'Run', exact: true}).click();
     await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
+    await page.getByRole('button', {name: /^Console/}).click();
     await expect(page.getByText(/all watered/).first()).toBeVisible();
     await shot(page, info);
     return;
