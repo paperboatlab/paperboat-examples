@@ -73,7 +73,8 @@ test('a flow opened on a station lists Julix\'s k in its variable dropdown, a mo
   test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   const since = browserLog().length;
-  knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install', {simplicial: '0.1.0-beta.15'});
+  // simplicial#92 (no scratchpad found) is fixed in beta.16; the command now serves the station but opens no window
+  knownBug('simplicial#149', '`paperboat open <flow>.psf` serves the scratchpad but opens no Simplicial window in the release install');
   // `paperboat open` serves the station in the foreground, as in a terminal: it runs beside the journey, and goes
   // with its process group when the journey ends
   const opener = spawn(bin, ['open', join(lab, 'live.psf')], {env, detached: true, stdio: 'ignore'});
