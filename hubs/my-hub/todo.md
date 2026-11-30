@@ -13,6 +13,6 @@ A plain Markdown task list: `- [ ]` is open, `- [x]` is done. In your own copy, 
 
 - [x] Stats homework 2: the regression ([[hw2]])
 - [ ] Numerics homework 4: try dt = 5 minutes and explain the error ([[hw4]])
-- [ ] Pedal: try a 47 nF tone cap in [[ToneFilter.mo]]
+- [ ] Pedal: try a 10 nF tone cap (brighter) in [[ToneFilter.mo]]
 - [ ] Balcony: a fourth pot, `times = 4` in [[watering.psf]]
 - [ ] Return the library books

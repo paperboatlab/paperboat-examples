@@ -15,7 +15,7 @@ text{fill:#1c2321;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 {"id":"T","kind":"box","x":352,"y":14,"w":120,"h":44,"text":"Tone: RC low-pass"},
 {"id":"O","kind":"box","x":528,"y":14,"w":120,"h":44,"text":"Amp out"},
 {"id":"Q","kind":"dec","x":344,"y":112,"w":136,"h":72,"text":"Too dark?"},
-{"id":"R","kind":"box","x":528,"y":126,"w":120,"h":44,"text":"Smaller C (22 nF)"}
+{"id":"R","kind":"box","x":528,"y":126,"w":120,"h":44,"text":"Smaller C (10 nF)"}
 ],"arrows":[
 {"from":"G","to":"D","text":""},
 {"from":"D","to":"T","text":""},
@@ -35,5 +35,5 @@ text{fill:#1c2321;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 <g class="box"><rect class="s" x="352" y="14" width="120" height="44" rx="6"/><text y="33"><tspan x="412">Tone: RC</tspan><tspan x="412" dy="15">low-pass</tspan></text></g>
 <g class="box"><rect class="s" x="528" y="14" width="120" height="44" rx="6"/><text y="40.5"><tspan x="588">Amp out</tspan></text></g>
 <g class="dec"><path class="s" d="M412 112L480 148L412 184L344 148Z"/><text y="152.5"><tspan x="412">Too dark?</tspan></text></g>
-<g class="box"><rect class="s" x="528" y="126" width="120" height="44" rx="6"/><text y="145"><tspan x="588">Smaller C (22</tspan><tspan x="588" dy="15">nF)</tspan></text></g>
+<g class="box"><rect class="s" x="528" y="126" width="120" height="44" rx="6"/><text y="145"><tspan x="588">Smaller C (10</tspan><tspan x="588" dy="15">nF)</tspan></text></g>
 </svg>

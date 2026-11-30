@@ -27,4 +27,4 @@ This is the signal chain, drawn as a quick diagram. It is a picture file, `diagr
 
 [[tone.psf]] is a flow on Simplicial's scratchpad: a Sine wave (the string) into an Integrator, drawn on two graphs. The Sine's amplitude and frequency aren't numbers but the names `gain` and `freq`: the flow's own variables, picked from the setting's list. The Integrator comes from the control toolkit: install it first with Run › Toolkits…. The run uses RK45, a solver that picks its own step size.
 
-**Try next.** Set `C = 47e-9` in your copy of the model and simulate again: the cut-off drops to about 340 Hz, and `vout` shrinks.
+**Try next.** The kit's 22 nF sounds too dark. Set `C = 10e-9` in your copy of the model and simulate again: the cut-off rises to about 1.6 kHz, and `vout` grows to about 0.85 of `vin`: brighter.
