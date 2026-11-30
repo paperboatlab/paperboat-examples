@@ -25,7 +25,7 @@ def _binary(path: Path) -> tuple[list[float], list[int]] | None:
         # Skip the facet normal (3 floats); then three vertices (3 floats each).
         for corner in range(3):
             x, y, z = struct.unpack_from("<3f", data, base + 12 + corner * 12)
-            vertices.extend((x, y, z))
+            vertices.extend((round(x, 5), round(y, 5), round(z, 5)))  # 0.01 mm: short to send every frame
             indices.append(len(indices))
     return vertices, indices
 
@@ -36,7 +36,7 @@ def _ascii(path: Path) -> tuple[list[float], list[int]]:
     for line in path.read_text(errors="ignore").splitlines():
         match = re.match(r"\s*vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)", line)
         if match:
-            vertices.extend(float(value) for value in match.groups())
+            vertices.extend(round(float(value), 5) for value in match.groups())
             indices.append(len(indices))
     return vertices, indices
 

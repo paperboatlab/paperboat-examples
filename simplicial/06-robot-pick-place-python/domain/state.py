@@ -4,11 +4,21 @@ The cell is a station object: the engine makes one per run and steps it after ea
 Flow; the blocks reach it through `current()`.
 """
 
+import functools
 import math
 from pathlib import Path
 
 from domain.kinematics import BIN_A, BIN_B, HOME, LINK1, LINK2, BASE_HEIGHT, forward, inverse, quintic, shortest_delta
 from domain.stl import load as load_stl
+
+
+_CAD = Path(__file__).resolve().parent.parent / "data" / "cad"
+
+
+@functools.cache
+def _mesh(name: str) -> tuple[list[float], list[int]]:
+    """A CAD part's mesh, read once: every frame sends the same lists."""
+    return load_stl(_CAD / f"{name}.stl")
 
 
 def _quat_from_to(a, b):
@@ -173,7 +183,7 @@ class RobotCell:
 
     def _cad(self, name: str, color: str, pos, rot=None) -> dict:
         """One CAD part as a Station mesh entity, in metres and radians."""
-        vertices, indices = load_stl(Path(__file__).resolve().parent.parent / "data" / "cad" / f"{name}.stl")
+        vertices, indices = _mesh(name)
         return {
             "id": name,
             "shape": "mesh",
