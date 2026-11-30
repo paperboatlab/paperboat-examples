@@ -56,10 +56,10 @@ re-enabled. The golden starter keeps the regulator on, so it ends with zero loss
 
 ### Modelica reference
 
-`modelica/PantographCatenary.mo` is the acausal Squero Studio OM model of the same system:
+`modelica/PantographCatenary.mo` is the acausal Articula model of the same system:
 head mass, suspension, wire contact spring/damper, aerodynamic uplift and actuator force.
 The C++ implementation in `domain/pantograph.cpp` carries the same equations; open the
-`.mo` in Squero Studio OM to inspect or edit the schematic.
+`.mo` in Articula to inspect or edit the schematic.
 
 ---
 

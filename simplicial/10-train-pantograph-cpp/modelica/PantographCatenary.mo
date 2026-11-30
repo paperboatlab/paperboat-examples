@@ -1,10 +1,10 @@
 model PantographCatenary
   "Reference acausal model of the pantograph head on a compliant contact wire.
 
-   This is the Squero Studio OM schematic that accompanies the C++ tutorial. The same
+   This is the Articula schematic that accompanies the C++ tutorial. The same
    equations are implemented in domain/pantograph.cpp: a head mass on a suspension
    spring/damper, a contact spring with the wire, aerodynamic uplift proportional to v²,
-   and an active pneumatic force. Open it in Squero Studio OM to inspect the connections.
+   and an active pneumatic force. Open it in Articula to inspect the connections.
   "
   parameter Real m(unit = "kg") = 12 "Head mass";
   parameter Real k_s(unit = "N/m") = 400 "Suspension stiffness";

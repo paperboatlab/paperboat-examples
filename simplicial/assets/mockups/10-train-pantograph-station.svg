@@ -31,7 +31,7 @@
   <!-- Header Bar -->
   <rect x="25" y="45" width="850" height="34" rx="6" fill="#18202b" stroke="#263140" stroke-width="1" />
   <circle cx="45" cy="62" r="5" fill="#10b981" />
-  <text x="60" y="66" fill="#f1f5f9" font-family="'JetBrains Mono', 'Segoe UI', monospace" font-size="12" font-weight="700" letter-spacing="1">STATION // 10-TRAIN-PANTOGRAPH-CPP [SQUERO-OM]</text>
+  <text x="60" y="66" fill="#f1f5f9" font-family="'JetBrains Mono', 'Segoe UI', monospace" font-size="12" font-weight="700" letter-spacing="1">STATION // 10-TRAIN-PANTOGRAPH-CPP [ARTICULA]</text>
   <rect x="425" y="53" width="95" height="18" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1" />
   <text x="433" y="66" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="10">SOLVER: IDA/RK4</text>
   <rect x="530" y="53" width="145" height="18" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1" />
@@ -139,10 +139,10 @@
     </g>
   </g>
 
-  <!-- Squero Studio OM Modelica Integration Callout (Top-Left) -->
+  <!-- Articula Modelica Integration Callout (Top-Left) -->
   <g transform="translate(60, 95)">
     <rect x="0" y="0" width="185" height="70" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1" />
-    <text x="12" y="18" fill="#f8fafc" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">SQUERO STUDIO OM DAE</text>
+    <text x="12" y="18" fill="#f8fafc" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="700">ARTICULA DAE</text>
     <line x1="12" y1="24" x2="173" y2="24" stroke="#1e293b" stroke-width="1" />
     <text x="12" y="40" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8">MULTIBODY: 4 RIGID LINKS</text>
     <text x="12" y="52" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8">CONTACT: HERTZIAN COMPLIANCE</text>

@@ -33,7 +33,7 @@ This RFC establishes the definitive **10-part numbered curriculum (`01` through 
 | **07** | `07-airfoil-cfd-python` | Python | 51307 | **Aerodynamics & Fluid Dynamics**: 2D Computational Fluid Dynamics over arbitrary shape | Navigator Mode | Lattice Boltzmann (D2Q9) grid, 2D velocity vector heatmap, streamlines, lift & drag polar gauges ($C_L, C_D$) |
 | **08** | `08-ping-pong-tracker-cpp` | C++ | 51308 | **Sports Analytics / Computer Vision**: Table tennis ball tracking & spin estimation | Commander Split View | OpenCV C++ toolkit integration, image wire buffers, Board Image View tiles, degraded fallback (`#ifdef PAPERBOAT_HAS_OPENCV`) |
 | **09** | `09-modular-synth-cpp` | C++ | 51309 | **Music Production & Audio Tech**: Polyphonic modular analog synth & vocoder | Lookout Mode (`Alt+L`) | Vector state wires `[6]`, advanced Scope (FFT spectrum, measurement cursors, triggers), knurled 3D Eurorack chassis |
-| **10** | `10-train-pantograph-cpp` | Modelica & C++ | 51310 | **High-Speed Rail / Multibody Dynamics**: High-speed train pantograph & catenary contact | Commander Split View | Squero Studio OM acausal schematic, catenary compliance, active force regulation, `.pst` pack |
+| **10** | `10-train-pantograph-cpp` | Modelica & C++ | 51310 | **High-Speed Rail / Multibody Dynamics**: High-speed train pantograph & catenary contact | Commander Split View | Articula acausal schematic, catenary compliance, active force regulation, `.pst` pack |
 
 ---
 
@@ -106,7 +106,7 @@ Full-width Eurorack chassis with stained walnut side cheeks, modular faceplates 
 
 ### Level 10: High-Speed Train Pantograph & Catenary
 **Path**: `assets/mockups/10-train-pantograph-station.svg`  
-High-speed electric train roofline traveling at $300\,\text{km/h}$, single-arm articulated pantograph linkage, overhead catenary messenger wire and droppers, contact wire uplift wave, upward contact force vector ($F_c = 118.4\,\text{N}$), aerodynamic uplift arrow, and Squero Studio OM acausal multibody status card.
+High-speed electric train roofline traveling at $300\,\text{km/h}$, single-arm articulated pantograph linkage, overhead catenary messenger wire and droppers, contact wire uplift wave, upward contact force vector ($F_c = 118.4\,\text{N}$), aerodynamic uplift arrow, and Articula acausal multibody status card.
 ![10 Train Pantograph Station Mockup](../assets/mockups/10-train-pantograph-station.svg)
 
 ---
