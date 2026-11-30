@@ -39,7 +39,7 @@ on:
 # its own group, not the caller's: a release that calls this would otherwise wait on itself. Only a pull request's
 # run is cancelled by a newer push; a release's, the nightly's and a dispatched one never are.
 concurrency:
-  group: journeys-${{ github.workflow }}-${{ github.ref }}
+  group: journeys-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}  # off a pull request a run is its own group: nothing queued is ever cancelled
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

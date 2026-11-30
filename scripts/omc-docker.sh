@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# usage: scripts/omc-docker.sh <bin dir> <omc home> : an `omc` in <bin dir> that runs OpenModelica's image (docker), its HOME (the MSL) in <omc home>
+# usage: scripts/sandbox.sh <dir> scripts/omc-docker.sh <bin dir> <omc home> : an `omc` in <bin dir> that runs OpenModelica's image (docker), its HOME (the MSL) in <omc home>
 # In CI it puts <bin dir> on the PATH. Pulls the image first.
 set -euo pipefail
 [ $# -eq 2 ] || { sed -n 2p "$0" >&2; exit 2; }
+"$(dirname "$0")/sandbox.sh" --check
 image=docker.io/openmodelica/openmodelica:v1.27.1-minimal
 bin=$(realpath -m "$1") home=$(realpath -m "$2")
 docker pull -q "$image"

@@ -5,5 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ $# -gt 0 ] || { sed -n 2p "$0" >&2; exit 2; }
 scripts/sandbox.sh --check
+export CMAKE_BUILD_PARALLEL_LEVEL=${CMAKE_BUILD_PARALLEL_LEVEL:-2}  # a C++ station's build; CI sets 4
 if command -v paperboat >/dev/null; then paperboat runtime list; fi
 nice -n 15 python3 golden.py --strict "$@"
