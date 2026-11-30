@@ -1,0 +1,30 @@
+---
+id: n_myhub000004
+created: 2026-11-22T14:00:00Z
+author: me
+kind: homework
+course: stats
+status: done
+tags: [uni, stats, python]
+---
+
+# Does sleep predict coffee?
+
+Homework 2 for Stats. Twenty-four of us answered two questions: how many hours did you sleep, and how many cups of coffee did you drink the next day? The answers are in a CSV file, [[survey.csv]]: one row per student, with a header row naming the columns. Click the link to see it as a table.
+
+The question is whether the two go together, and how strongly. Pearson's r measures that: -1 is a perfect line going down, 0 is no relation, +1 a perfect line going up. A least-squares line then says how many cups one more hour of sleep is worth.
+
+![[summary.py]]
+
+This is a run card again, this time for Python. It runs in the file's own folder, so `summary.py` opens `survey.csv` by its plain name, exactly as it would on your own computer. It only uses Python's standard library (`csv` and `statistics`), so there is nothing to install.
+
+| | Sleep (h) | Coffee (cups) |
+| --- | ---: | ---: |
+| Mean | 6.75 | 1.68 |
+| Pearson's r | -0.744 | |
+| Slope | | -0.416 per hour |
+
+> [!success] Handed in
+> A clear negative relation: about $\text{cups} \approx 4.49 - 0.42 \cdot \text{sleep}$. That says the two go together, not that sleep *causes* less coffee.
+
+**Try next.** Add a row for yourself to `survey.csv` (in your copy) and run the card again.

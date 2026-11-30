@@ -1,0 +1,8 @@
+{
+  "status": "done",
+  "signals": {
+    "graph-in": [0.0, 1e-9],
+    "graph-out": [1.273135, 0.001]
+  },
+  "logs": []
+}

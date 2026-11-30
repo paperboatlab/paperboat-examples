@@ -1,0 +1,8 @@
+# A Malachite hub (github.com/paperboatlab/malachite). Set from its Settings or `paperboat hub config`.
+id = "h_myhubexample"
+name = "my-hub"
+schema = 3
+author = "me"
+created = "2026-11-24T09:00:00Z"
+keep = "always"
+ignore = ".malachite/out/ out/ *.tmp"

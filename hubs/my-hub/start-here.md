@@ -1,0 +1,37 @@
+---
+id: n_myhub000001
+created: 2026-11-24T09:00:00Z
+author: me
+kind: guide
+tags: [guide]
+---
+
+# Start here
+
+This is one student's hub: a folder where all their little projects live side by side. There are two homeworks, a guitar pedal they are tinkering with, a flow that "waters" the balcony, a to-do list and a journal. Nothing here belongs together, and that is the point: a hub is just your folder, and every Paperboat app can open it.
+
+Malachite is the notebook you are reading now. The other apps open the same folder: Julix runs Julia scripts, Simplicial runs flows of blocks, and Articula edits and simulates Modelica models.
+
+## Eight steps, about ten minutes
+
+1. **Look around.** The tree on the left shows the hub's files. It shows the *important* ones only: View › All files also shows the settings and environment files (`Project.toml`, `example.toml`…). You should see a banner at the top: this is an example, so it is read-only until you copy it.
+2. **Run a card.** Open [[hw4]] and press Run on the `cooling.jl` card. You should see when the coffee is drinkable, and the card's pill turns to *cached*.
+3. **See a plot.** In the same note, run the `plot.jl` card. You should see a figure: the coffee's temperature, Euler's dots against the exact curve.
+4. **Read a CSV with Python.** Open [[hw2]] and run `summary.py`. You should see r = -0.744: more sleep, less coffee.
+5. **Share a variable.** Open the hub in Julix, open `pedal/knobs.jl` and press F5. Then open `pedal/tone.psf` in Simplicial: under Variables › From Julix you should see `drive` and `tone_hz`. The details are in [[pedal]].
+6. **Run a flow.** Open `balcony/watering.psf` in Simplicial and press Run. You should see the Console say each pot, then "all watered". See [[balcony]].
+7. **Simulate a model.** Open the `pedal` folder in Articula (File › Open folder…), double-click ToneFilter, press Check, then Simulate. You should see `vout` follow `vin`, smaller and a little late.
+8. **Make it yours.** Press Copy on the banner: you get your own copy that you can edit. In it, type in the table below, open the pedal's diagram and press Edit to add a box, and, in Read (at the foot of the note), click the [[reading-list]] link: it names a note that doesn't exist yet, so Malachite creates it for you.
+
+## What's where
+
+| Project | Note | Apps | Status |
+| --- | --- | --- | --- |
+| Numerics homework 4 | [[hw4]] | Julia, Malachite | due Friday |
+| Stats homework 2 | [[hw2]] | Python, Malachite | done |
+| The fuzz pedal | [[pedal]] | Articula, Simplicial, Julix | tinkering |
+| Watering the balcony | [[balcony]] | Simplicial | works |
+
+The to-do list is a note of its own, [[todo]]: in your copy, tick a box there. Every `[[name]]` like these is a link to another note, and the note it points to lists this one under Backlinks, in the panel on the right.
+
+The journal has a short note per day, for example [[2026-11-28]].

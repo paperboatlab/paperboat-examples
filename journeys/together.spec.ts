@@ -6,7 +6,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {ElectronApplication, Page, TestInfo} from '@playwright/test';
-import {atMost, browserLog, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, versionOf, windowAt, type App} from './lib.ts';
+import {atMost, browserLog, examples, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, versionOf, windowAt, type App} from './lib.ts';
 
 const FLOW = {
   paperboat: 1, station: {name: 'scratchpad'},
@@ -79,5 +79,24 @@ test('a flow opened on a station lists Julix\'s k in its variable dropdown, a mo
   await page.keyboard.press('r');
   await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
   await expect(page.locator('.display output')).toHaveText('2.5');
+  await shot(page, info);
+});
+
+test('My Hub: knobs.jl run in Julix shows drive and tone_hz in Simplicial with no station', async ({open, launcher}, info) => {
+  test.setTimeout(900_000);
+  needsMachineToItself();
+  const pedal = join(examples, 'hubs/my-hub/pedal');
+  const julix = await openFolder(launcher, await open('julix'), join(examples, 'hubs/my-hub'));
+  await julix.getByRole('treeitem', {name: 'knobs.jl'}).click();
+  await julix.locator('.cm-content').first().waitFor();
+  await julix.keyboard.press('F5');
+  await expect(julix.getByRole('region', {name: 'Workspace'})).toContainText('tone_hz', {timeout: 600_000});
+  const since = browserLog().length;
+  sh(['app', 'open', 'simplicial', pedal], 60_000);
+  const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
+  await page.goto(new URL('/?open=:tone.psf&nostation=1', page.url()).href);
+  const fromJulix = page.locator('.var-group[aria-label="From Julix"]');
+  await expect(fromJulix).toContainText('drive', {timeout: 60_000});
+  await expect(fromJulix).toContainText('tone_hz');
   await shot(page, info);
 });

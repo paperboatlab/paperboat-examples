@@ -1,0 +1,5 @@
+{
+  "status": "done",
+  "signals": {},
+  "logs": ["watering the balcony", "pot 3", "all watered", "stopped by stop at t = 0.30 s"]
+}

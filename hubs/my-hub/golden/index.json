@@ -1,0 +1,54 @@
+{
+  "notes": 8,
+  "links": {
+    "README.md": [],
+    "balcony/balcony.md": ["balcony/watering.psf", "todo.md"],
+    "journal/2026-11-28.md": ["uni/numerics-hw4/hw4.md", "uni/stats-hw2/hw2.md", "pedal/pedal.md"],
+    "pedal/pedal.md": ["pedal/ToneFilter.mo", "pedal/knobs.jl", "pedal/tone.psf"],
+    "start-here.md": ["uni/numerics-hw4/hw4.md", "uni/stats-hw2/hw2.md", "pedal/pedal.md", "balcony/balcony.md", null, "todo.md", "journal/2026-11-28.md"],
+    "todo.md": ["uni/stats-hw2/hw2.md", "uni/numerics-hw4/hw4.md", "pedal/ToneFilter.mo", "balcony/watering.psf"],
+    "uni/numerics-hw4/hw4.md": ["uni/numerics-hw4/cooling.jl", "uni/numerics-hw4/plot.jl"],
+    "uni/stats-hw2/hw2.md": ["uni/stats-hw2/survey.csv", "uni/stats-hw2/summary.py"]
+  },
+  "backlinks": {
+    "README.md": [],
+    "balcony/balcony.md": ["start-here.md"],
+    "journal/2026-11-28.md": ["start-here.md"],
+    "pedal/pedal.md": ["journal/2026-11-28.md", "start-here.md"],
+    "start-here.md": [],
+    "todo.md": ["balcony/balcony.md", "start-here.md"],
+    "uni/numerics-hw4/hw4.md": ["journal/2026-11-28.md", "start-here.md", "todo.md"],
+    "uni/stats-hw2/hw2.md": ["journal/2026-11-28.md", "start-here.md", "todo.md"]
+  },
+  "tags": {
+    "README.md": [],
+    "balcony/balcony.md": ["hobby", "plants"],
+    "journal/2026-11-28.md": ["journal"],
+    "pedal/pedal.md": ["hobby", "pedal"],
+    "start-here.md": ["guide"],
+    "todo.md": ["todo"],
+    "uni/numerics-hw4/hw4.md": ["uni", "numerics", "julia"],
+    "uni/stats-hw2/hw2.md": ["uni", "stats", "python"]
+  },
+  "cells": {
+    "README.md": 0,
+    "balcony/balcony.md": 0,
+    "journal/2026-11-28.md": 0,
+    "pedal/pedal.md": 0,
+    "start-here.md": 0,
+    "todo.md": 0,
+    "uni/numerics-hw4/hw4.md": 0,
+    "uni/stats-hw2/hw2.md": 0
+  },
+  "callouts": {
+    "README.md": [],
+    "balcony/balcony.md": [],
+    "journal/2026-11-28.md": [],
+    "pedal/pedal.md": [],
+    "start-here.md": [],
+    "todo.md": [],
+    "uni/numerics-hw4/hw4.md": [],
+    "uni/stats-hw2/hw2.md": ["success"]
+  },
+  "unresolved": ["start-here.md: reading-list"]
+}

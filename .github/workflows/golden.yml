@@ -92,8 +92,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      # design: Julia; model: omc in the OpenModelica image; flows: the station on a simplicial checkout with
-      # the control and optimization toolkits (what `paperboat toolkit install control` puts there); index: node
+      # cooling: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout
+      # with the control toolkit (and the optimization one it links), as `paperboat toolkit install control` does;
+      # index: node
       - uses: julia-actions/setup-julia@v2
         with: { version: '1.11' }
       - uses: actions/cache@v4

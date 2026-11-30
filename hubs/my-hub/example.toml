@@ -1,0 +1,70 @@
+# The golden harness's manifest (docs/golden.md): one check per app over the hub, each small and fast.
+kind = "hub"
+app = "malachite"
+name = "My Hub"
+description = "The beginner tutorial: one student's hub of little projects in every app: notes, run cards, a plot, a CSV, a flow, a model"
+
+# Malachite: the hub's index, every [[link]] resolved but reading-list, which the tutorial creates
+[[check]]
+name = "index"
+requires = ["node"]
+run = ["node", "{repo}/tools/malachite-index.ts", "{malachite}", "."]
+output = "json"
+golden = "golden/index.json"
+
+# Julia (Julix has no headless run yet): the homework's script, standard library only
+[[check]]
+name = "cooling"
+dir = "uni/numerics-hw4"
+requires = ["julia"]
+run = ["julia", "--startup-file=no", "cooling.jl", "--toml"]
+output = "toml"
+golden = "golden/cooling.json"
+rtol = 1e-9
+
+# Python: the stats homework on its CSV
+[[check]]
+name = "survey"
+dir = "uni/stats-hw2"
+requires = ["python3"]
+run = ["python3", "summary.py", "--json"]
+output = "json"
+golden = "golden/survey.json"
+
+# Articula: the tone filter simulated with omc, at its experiment's times (no Modelica library)
+[[check]]
+name = "tone-filter"
+requires = ["omc"]
+run = ["omc", "golden/simulate.mos"]
+output = "csv"
+file = "golden/build/ToneFilter_res.csv"
+vars = ["time", "vout"]
+golden = "golden/tone-filter.json"
+atol = 1e-6
+rtol = 1e-4
+
+# Simplicial: each flow on the scratchpad, headless (its own --run --psf), built from {simplicial}/engine
+# with the control toolkit in engine/toolkit/control (tone.psf's Integrator)
+[[check]]
+name = "flows/watering"
+requires = ["cmake"]
+build = [
+  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+]
+run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "balcony/watering.psf"]
+timeout = 2400
+output = "simplicial"
+golden = "golden/watering.json"
+
+[[check]]
+name = "flows/tone"
+requires = ["cmake"]
+build = [
+  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+]
+run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "pedal/tone.psf"]
+timeout = 2400
+output = "simplicial"
+golden = "golden/tone.json"

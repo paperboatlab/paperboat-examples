@@ -1,0 +1,5 @@
+name = "Everything"
+show = "board"
+group = "status"
+columns = "open, in progress, done"
+date = "created"
