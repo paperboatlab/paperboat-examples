@@ -95,3 +95,4 @@ that moved it.
   check over the whole hub. A hub's own scripts may rewrite its files: its check runs them on a
   copy and prints the results. Where a flow's last values are noise (a loop that hunts), a small
   script runs the station and prints figures of merit from its traces instead (`output = "json"`).
+
