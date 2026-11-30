@@ -9,6 +9,7 @@ What CI runs (`.github/workflows/golden.yml`), runnable locally with the same fl
 | `fetch-paperboat.sh <dir> [<tag>]` | paperboat and paperboatd from a release's rpm, unpacked | before `golden.sh simplicial/` without an installed paperboat |
 | `omc-docker.sh <bin> <home>` | an `omc` that runs OpenModelica's image | before `golden.sh modelica/` or `hubs/` without omc |
 | `install-toolkits.sh <simplicial> <toolkit>...` | toolkits into a simplicial checkout, as `paperboat toolkit install` puts them | before `golden.sh simplicial/` or `hubs/` |
+| `lint-workflows.sh [<workflow>...]` | lint `.github/workflows/*.yml`: actionlint when installed, else a YAML parse | CI, on every pull request; before you push a workflow change |
 | `changed.sh <name>=<paths>...` | whether a group of paths changed since the base (`BASE`), as `<name>=true\|false` | CI's `Changed paths`: which groups a pull request runs |
 
 A pull request runs a group only when its folder, `golden.py`, `scripts/`, `tools/` or golden.yml changed; dev and

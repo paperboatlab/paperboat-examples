@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 2 }
+      - run: scripts/lint-workflows.sh  # a workflow GitHub can't parse never runs, and says so nowhere
       - id: c
         env: { TOOLING: "golden.py,scripts,tools,.github/workflows/golden.yml" }
         run: scripts/changed.sh simplicial=simplicial,$TOOLING julix=julix,$TOOLING modelica=modelica,$TOOLING malachite=malachite,$TOOLING hubs=hubs,$TOOLING
@@ -50,7 +51,13 @@ jobs:
         with: { repository: paperboatlab/simplicial-toolkit-opencv, path: .toolkits/opencv }
       - run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build \
-            libopencv-core-dev libopencv-imgproc-dev libopencv-imgcodecs-dev rpm2cpio cpio
+            libopencv-core-dev libopencv-imgproc-dev libopencv-imgcodecs-dev rpm2cpio cpio ccache
+      # each C++ station builds the engine again: ccache makes the second and later ones (and the next run) hits
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-golden-simplicial-${{ github.sha }}
+          restore-keys: ccache-golden-simplicial-
       - run: scripts/install-toolkits.sh .simplicial .toolkits/optimization .toolkits/control .toolkits/opencv
       # paperboat and paperboatd from the newest release's rpm: the Python levels lease their runtime
       # from paperboatd, as on a desktop
@@ -60,6 +67,9 @@ jobs:
         env:
           SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
           CMAKE_GENERATOR: Ninja
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CCACHE_MAXSIZE: 1G
 
   julix:
     name: Julix folders
