@@ -3,10 +3,11 @@
 // mouse click binds it, and a run uses it.
 // Both apps find each other through /tmp/paperboat-runtime, shared by every Paperboat on the machine: with another
 // Paperboat's apps there, these fail saying so (or are left out with JOURNEYS_SKIP=together), never reach into them.
+import {spawn} from 'node:child_process';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {ElectronApplication, Page, TestInfo} from '@playwright/test';
-import {atMost, browserLog, examples, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, versionOf, windowAt, type App} from './lib.ts';
+import {atMost, bin, browserLog, env, examples, expect, knownBug, needsMachineToItself, openFolder, root, sh, shot, test, versionOf, windowAt, type App} from './lib.ts';
 
 const FLOW = {
   paperboat: 1, station: {name: 'scratchpad'},
@@ -72,14 +73,20 @@ test('a flow opened on a station lists Julix\'s k in its variable dropdown, a mo
   test.setTimeout(900_000);
   const lab = await julixThenSimplicial(launcher, open, info);
   const since = browserLog().length;
-  knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install');
-  sh(['open', join(lab, 'live.psf')], 120_000);
-  const {page} = await windowAt(launcher, /[?&](open|station)=/, {since, title: 'Simplicial', timeout: 120_000});
-  await bindK(page, info);
-  await page.keyboard.press('r');
-  await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
-  await expect(page.locator('.display output')).toHaveText('2.5');
-  await shot(page, info);
+  knownBug('simplicial#92', '`paperboat open <flow>.psf` finds no scratchpad station in the release install', {simplicial: '0.1.0-beta.15'});
+  // `paperboat open` serves the station in the foreground, as in a terminal: it runs beside the journey, and goes
+  // with its process group when the journey ends
+  const opener = spawn(bin, ['open', join(lab, 'live.psf')], {env, detached: true, stdio: 'ignore'});
+  try {
+    const {page} = await windowAt(launcher, /[?&](open|station)=/, {since, title: 'Simplicial', timeout: 120_000});
+    await bindK(page, info);
+    await page.keyboard.press('r');
+    await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
+    await expect(page.locator('.display output')).toHaveText('2.5');
+    await shot(page, info);
+  } finally {
+    try { process.kill(-opener.pid!); } catch {}
+  }
 });
 
 test('My Hub: knobs.jl run in Julix shows drive and tone_hz in Simplicial with no station', async ({open, launcher}, info) => {
