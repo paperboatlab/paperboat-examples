@@ -161,6 +161,18 @@
           "in"
         ]
       }
+    ],
+    "groups": [
+      {
+        "id": "each-pot",
+        "kind": "visual",
+        "label": "Each pot",
+        "nodes": [
+          "pots",
+          "pot",
+          "pour"
+        ]
+      }
     ]
   },
   "run": {

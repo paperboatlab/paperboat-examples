@@ -10,13 +10,19 @@ tags: [uni, stats, python]
 
 # Does sleep predict coffee?
 
-Homework 2 for Stats. Twenty-four of us answered two questions: how many hours did you sleep, and how many cups of coffee did you drink the next day? The answers are in a CSV file, [[survey.csv]]: one row per student, with a header row naming the columns. Click the link to see it as a table.
+Homework 2 for Stats. Twenty-four of us answered two questions: how many hours did you sleep, and how many cups of coffee did you drink the next day? The answers are in a CSV file, [[survey.csv]]: one row per student (hours of sleep, cups of coffee), with a header row naming the columns. Click the link to see it as a table.
 
 The question is whether the two go together, and how strongly. Pearson's r measures that: -1 is a perfect line going down, 0 is no relation, +1 a perfect line going up. A least-squares line then says how many cups one more hour of sleep is worth.
 
 ![[summary.py]]
 
 This is a run card again, this time for Python. It runs in the file's own folder, so `summary.py` opens `survey.csv` by its plain name, exactly as it would on your own computer. It only uses Python's standard library (`csv` and `statistics`), so there is nothing to install.
+
+An embed of a CSV draws its numbers, so you can see the survey before reading any statistics: one line per column, student by student. Where the `sleep` line goes up, the `coffee` line tends to go down.
+
+![[uni/stats-hw2/survey.csv]]
+
+## The answer
 
 | | Sleep (h) | Coffee (cups) |
 | --- | ---: | ---: |

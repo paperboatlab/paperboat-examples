@@ -12,16 +12,17 @@ This is one student's hub: a folder where all their little projects live side by
 
 Malachite is the notebook you are reading now. The other apps open the same folder: Julix runs Julia scripts, Simplicial runs flows of blocks, and Articula edits and simulates Modelica models.
 
-## Eight steps, about ten minutes
+## Nine steps, about ten minutes
 
 1. **Look around.** The tree on the left shows the hub's files. It shows the *important* ones only: View › All files also shows the settings and environment files (`Project.toml`, `example.toml`…). You should see a banner at the top: this is an example, so it is read-only until you copy it.
-2. **Run a card.** Open [[hw4]] and press Run on the `cooling.jl` card. You should see when the coffee is drinkable, and the card's pill turns to *cached*.
-3. **See a plot.** In the same note, run the `plot.jl` card. You should see a figure: the coffee's temperature, Euler's dots against the exact curve.
-4. **Read a CSV with Python.** Open [[hw2]] and run `summary.py`. You should see r = -0.744: more sleep, less coffee.
-5. **Share a variable.** Open the hub in Julix, open `pedal/knobs.jl` and press F5. Then open `pedal/tone.psf` in Simplicial: under Variables › From Julix you should see `drive` and `tone_hz`. The details are in [[pedal]].
-6. **Run a flow.** Open `balcony/watering.psf` in Simplicial and press Run. You should see the Console say each pot, then "all watered". See [[balcony]].
-7. **Simulate a model.** Open the `pedal` folder in Articula (File › Open folder…), double-click ToneFilter, press Check, then Simulate. You should see `vout` follow `vin`, smaller and a little late.
-8. **Make it yours.** Press Copy on the banner: you get your own copy that you can edit. In it, type in the table below, open the pedal's diagram and press Edit to add a box, and, in Read (at the foot of the note), click the [[reading-list]] link: it names a note that doesn't exist yet, so Malachite creates it for you.
+2. **Link or embed.** `[[balcony]]` is a link: a word you click to open the note. `![[balcony/watering.psf]]`, with a `!`, is an embed: it draws the file inside the note. Open [[balcony]]: you should see the watering flow drawn, then just its *Each pot* frame (`#Each pot`).
+3. **Run a card.** Open [[hw4]] and press Run on the `cooling.jl` card. You should see when the coffee is drinkable, and the card's pill turns to *cached*.
+4. **See a plot.** In the same note, run the `plot.jl` card. You should see a figure: the coffee's temperature, Euler's dots against the exact curve.
+5. **Read a CSV with Python.** Open [[hw2]] and run `summary.py`. You should see r = -0.744: more sleep, less coffee.
+6. **Share a variable.** Open the hub in Julix, open `pedal/knobs.jl` and press F5. Then open `pedal/tone.psf` in Simplicial: under Variables › From Julix you should see `drive` and `tone_hz`. The details are in [[pedal]].
+7. **Run a flow.** Open `balcony/watering.psf` in Simplicial and press Run. You should see the Console say each pot, then "all watered". See [[balcony]].
+8. **Simulate a model.** Open the `pedal` folder in Articula (File › Open folder…), double-click ToneFilter, press Check, then Simulate. You should see `vout` follow `vin`, smaller and a little late.
+9. **Make it yours.** Press Copy on the banner: you get your own copy that you can edit. In it, type in the table below, open the pedal's diagram and press Edit to add a box, and, in Read (at the foot of the note), click the [[reading-list]] link: it names a note that doesn't exist yet, so Malachite creates it for you.
 
 ## What's where
 

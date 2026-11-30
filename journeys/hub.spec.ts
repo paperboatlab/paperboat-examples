@@ -75,7 +75,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     // step 4: a run card (summary.py on survey.csv) runs in the example, and its output is cached
     await page.getByRole('treeitem', {name: /hw2\.md/}).click();
     const card = page.getByRole('group', {name: /^Run card .*summary\.py$/});
-    await card.getByRole('button', {name: /^Run/}).first().click();
+    await card.getByRole('button', {name: /^(Run|Rerun)/}).first().click();   // Rerun: a run of an older text, kept
     await expect(card.getByText(/r = -0\.744/)).toBeVisible({timeout: 300_000});
     await expect(card.getByText(/cached ·/)).toBeVisible();
     await shot(page, info, 'card');
@@ -134,12 +134,41 @@ test('My Hub: the coffee cards run in Julia, and plot.jl draws its JulixPlot fig
   const page = await openFolder(launcher, await open('malachite'), hub);
   await page.getByRole('treeitem', {name: /hw4\.md/}).click();
   const card = (file: string) => page.getByRole('group', {name: new RegExp(`^Run card .*${file.replace('.', '\\.')}$`)});
-  await card('cooling.jl').getByRole('button', {name: /^Run/}).first().click();
+  await card('cooling.jl').getByRole('button', {name: /^(Run|Rerun)/}).first().click();   // Rerun: a run of an older text, kept
   await expect(card('cooling.jl').getByText(/Drinkable after 11\.0 min/)).toBeVisible({timeout: 600_000});
-  await card('plot.jl').getByRole('button', {name: /^Run/}).first().click();
+  await card('plot.jl').getByRole('button', {name: /^(Run|Rerun)/}).first().click();   // Rerun: a run of an older text, kept
   await expect(card('plot.jl').getByText(/cached ·/)).toBeVisible({timeout: 600_000});
   const figures = () => card('plot.jl').evaluate(n => [...n.querySelectorAll('svg, canvas, img')].filter(e => e.getBoundingClientRect().width > 200).length);
   await expect.poll(figures, {message: 'a figure in the card'}).toBeGreaterThan(0);
   await card('plot.jl').scrollIntoViewIfNeeded();
+  await shot(page, info);
+});
+
+test('My Hub: a note embeds its flow and a part of it; a CSV, a model and a note section embed too', async ({open, launcher}, info) => {
+  test.skip(app() !== 'malachite', "Malachite's notes");
+  const page = await openFolder(launcher, await open('malachite'), hub);
+  knownBug('malachite#103, malachite#104', 'flow, CSV, Modelica and note embeds (malachite#105, #106) are newer than this Malachite', {malachite: '0.1.0-beta.20'});
+  // tutorial step 2: balcony.md embeds watering.psf, then its frame "Each pot"
+  // in Read: the whole note at once (Live draws only the lines in view)
+  const read = async (note: RegExp) => { await page.getByRole('treeitem', {name: note}).click(); await page.getByRole('radio', {name: 'Read', exact: true}).click(); };
+  await read(/balcony\.md/);
+  const flow = page.getByRole('group', {name: /^Flow .*watering\.psf$/});
+  await expect(flow).toBeVisible({timeout: 30_000});
+  await expect(flow.getByLabel('hello: say')).toBeVisible();
+  const part = page.getByRole('group', {name: /^Flow .*watering\.psf#Each pot$/});
+  await part.scrollIntoViewIfNeeded();
+  await expect(part).toContainText('Each pot');
+  await expect(part.getByLabel('pour: wait')).toBeVisible();
+  await expect(part.getByLabel('hello: say')).toHaveCount(0);   // outside the frame: a stub, not a block
+  await shot(page, info, 'flow');
+  // the model's card, the CSV's plot, a note's section
+  await read(/pedal\.md/);
+  await expect(page.getByText('Open in Articula').or(page.getByText('Copy to Articula')).first()).toBeVisible({timeout: 30_000});
+  await read(/2026-11-28\.md/);
+  await expect(page.getByText('Pearson', {exact: false}).first()).toBeVisible({timeout: 30_000});
+  await read(/hw2\.md/);
+  const plot = page.locator('.file-slot svg, .file-slot canvas').first();
+  await expect(plot).toBeVisible({timeout: 30_000});
+  await plot.scrollIntoViewIfNeeded();
   await shot(page, info);
 });

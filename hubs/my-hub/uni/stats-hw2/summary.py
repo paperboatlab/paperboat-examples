@@ -4,8 +4,8 @@ import csv, json, statistics, sys
 
 with open("survey.csv") as f:
     rows = list(csv.DictReader(f))
-sleep = [float(r["sleep_h"]) for r in rows]
-cups = [float(r["coffee_cups"]) for r in rows]
+sleep = [float(r["sleep"]) for r in rows]
+cups = [float(r["coffee"]) for r in rows]
 
 r = statistics.correlation(sleep, cups)
 fit = statistics.linear_regression(sleep, cups)
