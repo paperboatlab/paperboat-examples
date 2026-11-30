@@ -1,5 +1,5 @@
 // The Launcher: the Toolkits page renders, and Check for updates shows its toast; Update now runs the installer (a
-// stub that records what it was asked: lib.ts) on the release's packages.
+// stand-in for pkexec: setup.ts) on the release's packages.
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, home, root, shot, test} from './lib.ts';
@@ -25,6 +25,9 @@ test('Check for updates: the toast says what is out, and Update now runs the ins
   await toast.getByRole('button', {name: 'Update now'}).click();
   await expect(toast).toContainText('Paperboat 99.0.0 is installed', {timeout: 60_000});
   const log = join(root, 'installer.log');
-  expect(existsSync(log) && readFileSync(log, 'utf8'), 'the installer was not run').toMatch(/install -y .*paperboat-cli-99\.0\.0/);
+  const ran = existsSync(log) ? readFileSync(log, 'utf8') : '';
+  expect(ran, 'the installer was not run').toMatch(/install -y .*paperboat-cli-99\.0\.0/);
+  // since paperboat#140 root installs its own checked copies (`dnf install -y …`, setup.ts), never the user's cache
+  if (/^dnf install -y /m.test(ran)) expect(ran, 'dnf got the cache\'s files, not root\'s copies').not.toContain(join(root, 'home/cache'));
   await shot(page, info);
 });

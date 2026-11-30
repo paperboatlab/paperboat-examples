@@ -60,7 +60,7 @@ export default async function setup() {
   }
   claim(root, 'JOURNEYS_ROOT');  // a new folder, or the last run's own: nothing else is wiped
   claim(runtimeDir, 'runtime dir');
-  for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub']) mkdirSync(join(root, d), {recursive: true});
+  for (const d of ['bin', 'home', 'run', 'xdg/data', 'xdg/config/containers', 'github', 'work', 'stub', 'root-bin']) mkdirSync(join(root, d), {recursive: true});
   const files = readdirSync(dist);
   const rpms = files.filter(f => /^paperboat-(cli|devel|launcher)-.*\.rpm$/.test(f));
   if (!rpms.some(f => f.startsWith('paperboat-cli-')) || !rpms.some(f => f.startsWith('paperboat-launcher-')))
@@ -69,11 +69,17 @@ export default async function setup() {
   const sudo = prefix === '/' ? 'sudo ' : '';
   for (const f of rpms) execFileSync('sh', ['-c', `rpm2cpio "${join(dist, f)}" | ${sudo}cpio -idmu --quiet`], {cwd: prefix});
 
-  // xdg-open: a page sent to the browser is recorded, never opened; the installer Update now runs (pkexec dnf …) too
-  for (const [b, log] of [['xdg-open', 'browser.log'], ['installer', 'installer.log']]) {
-    writeFileSync(join(root, 'bin', b), `#!/bin/sh\necho "$@" >> "${join(root, log)}"\n`);
-    chmodSync(join(root, 'bin', b), 0o755);
-  }
+  // xdg-open: a page sent to the browser is recorded, never opened; the installer Update now runs too. Before
+  // paperboat#140 that is `pkexec dnf install -y <paths>`, recorded; since, `pkexec /bin/sh -c <script> sh dnf <file>
+  // <sha256>…`, whose script copies each package into its own folder, checks it and installs the copies: run as it is
+  // (as the user), with a dnf and apt-get of root-bin that record what they get and that each is there
+  const installerLog = join(root, 'installer.log');
+  writeFileSync(join(root, 'bin', 'xdg-open'), `#!/bin/sh\necho "$@" >> "${join(root, 'browser.log')}"\n`);
+  writeFileSync(join(root, 'bin', 'installer'),
+    `#!/bin/sh\nif [ "$2" = /bin/sh ]; then shift; PATH="${join(root, 'root-bin')}:$PATH" exec "$@"; fi\necho "$@" >> "${installerLog}"\n`);
+  for (const m of ['dnf', 'apt-get'])
+    writeFileSync(join(root, 'root-bin', m), `#!/bin/sh\nfor f; do case $f in /*) [ -f "$f" ] || { echo "no $f" >&2; exit 1; } ;; esac; done\necho "${m} $*" >> "${installerLog}"\n`);
+  for (const f of ['bin/xdg-open', 'bin/installer', 'root-bin/dnf', 'root-bin/apt-get']) chmodSync(join(root, f), 0o755);
 
   // GitHub as files: each app's release from its tarball; paperboat's a 99.0.0 of stubs, for Check for updates
   const release = (repo: string, tag: string, assets: {name: string; path: string}[]) => {
