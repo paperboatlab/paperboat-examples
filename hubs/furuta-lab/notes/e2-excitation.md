@@ -32,11 +32,10 @@ and 2 for the PRBS.
   −79° and +69° (identification) and −82° and +86° (validation).
 - The pendulum swings up to 65° about hanging: well into the nonlinear range, as wanted.
 
-The run's ranges, read with the notebook's helpers:
-
-![[tools/notebook.jl]]
+The run's ranges, read with the notebook's helpers in [[tools/notebook.jl]]:
 
 ```julia
+include("../tools/notebook.jl")
 r = read_csv("../runs/2026-11-18_e2-excitation/identification.csv")
 (theta_deg = round.(extrema(rad2deg.(r.theta)), digits = 1),
  swing_deg = round.(extrema(rad2deg.(r.alpha)) .- 180, digits = 1),

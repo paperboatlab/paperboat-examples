@@ -32,11 +32,10 @@ short of the cables' limit, and the pendulum went **13.0°** off its plan; the a
 
 ![[e1-arm.svg|The arm against its plan]]
 
-The figures of merit, by the notebook's helpers ([[hypothesis]] says which):
-
-![[tools/notebook.jl]]
+The figures of merit, by the notebook's helpers in [[tools/notebook.jl]] ([[hypothesis]] says which):
 
 ```julia
+include("../tools/notebook.jl")
 figures("../runs/2026-11-17_e1-lqr-datasheet/run.csv", "../design/out/trajectory-datasheet.csv")
 # (max_alpha_err = 12.96, rms_alpha_err = 2.89, rms_track = 8.55, max_theta = 85.6, saturated_pct = 5.9, peak_u = 17.7)
 ```

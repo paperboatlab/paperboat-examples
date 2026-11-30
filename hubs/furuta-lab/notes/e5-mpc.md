@@ -53,9 +53,10 @@ N = 80 (0.4 s) kept: the longest the block's solver still handles.
 | max \|θ\| | 85.6° | 68.6° | **69.3°** |
 | saturated | 5.9 % | 0 | **0** |
 
-![[tools/notebook.jl]]
+The figures of merit, by [[tools/notebook.jl]]:
 
 ```julia
+include("../tools/notebook.jl")
 figures("../runs/2026-11-23_e5-mpc/run.csv", "../design/out/trajectory-identified.csv")
 ```
 

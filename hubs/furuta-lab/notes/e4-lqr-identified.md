@@ -37,9 +37,10 @@ same 6 V, the pendulum leaning 11.1° instead of 14.0°.
 
 ![[pendulum-error.svg|The pendulum off its plan: E1 against E4 and E5]]
 
-![[tools/notebook.jl]]
+The figures of merit, by [[tools/notebook.jl]]:
 
 ```julia
+include("../tools/notebook.jl")
 figures("../runs/2026-11-20_e4-lqr-identified/run.csv", "../design/out/trajectory-identified.csv")
 ```
 

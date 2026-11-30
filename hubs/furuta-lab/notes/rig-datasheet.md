@@ -57,11 +57,14 @@ The two agree to 4 × 10⁻⁹ rad over a second of driven swing, and OpenModeli
 `Furuta.Pendulum` at the upright (`linearize`, written out as Julia) matches `linearize` in
 `furuta.jl` to 10⁻¹⁰.
 
-About the upright the linear model has one unstable pole, the pendulum falling. The equations first:
+The equations, as a run card:
 
 ![[model/furuta.jl]]
 
+About the upright the linear model has one unstable pole, the pendulum falling:
+
 ```julia
+include("../model/furuta.jl")
 p = merge(load_params("../design/datasheet.toml"), (fc = 0.0,))
 A, B = linearize(p)
 round.(real.(eigvals(A)), digits = 2)     # [-12.73, -1.58, 0.0, 11.71]

@@ -38,7 +38,8 @@ The run's level, read from its record, overshoot and settling time:
 
 ![[step_metrics.py]]
 
-A plot without any package: an object that draws itself as SVG.
+A plot without any package: an object that draws itself as SVG. The `Plot(rows)` cell below needs
+both cards above it to have run first: Note › Run all runs them in the note's order.
 
 ![[svgplot.py]]
 
