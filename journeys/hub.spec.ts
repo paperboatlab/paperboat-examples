@@ -16,10 +16,12 @@ const banner = (page: Page) => page.getByRole('note', {name: /an example/});
 test('My Hub opens read-only, and its tutorial step works', async ({open, launcher}, info) => {
   test.setTimeout(600_000);
   if (app() === 'simplicial') {
-    // tutorial step 6: the Step flow on the scratchpad, as `paperboat open <flow>.psf` opens it
+    // tutorial step 6: the Step flow on the scratchpad. Simplicial on the flow's folder, the flow opened by the page's
+    // ?open= (it starts the scratchpad: simplicial#112); `paperboat open <flow>.psf` doesn't find it yet (simplicial#92)
     const since = browserLog().length;
-    sh(['open', join(hub, 'balcony/watering.psf')], 120_000);
-    const {page} = await windowAt(launcher, /[?&](open|station)=/, {since, title: 'Simplicial', timeout: 120_000});
+    sh(['app', 'open', 'simplicial', join(hub, 'balcony')], 60_000);
+    const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
+    await page.goto(new URL('/?open=:watering.psf', page.url()).href);
     await expect(banner(page)).toContainText('read-only', {timeout: 60_000});
     await page.keyboard.press('r');
     await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
