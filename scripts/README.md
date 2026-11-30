@@ -4,7 +4,7 @@ What CI runs (`.github/workflows/golden.yml`), runnable locally with the same fl
 
 | script | what | when |
 | --- | --- | --- |
-| `sandbox.sh <dir> <command>...` | a command against a private podman store, `PAPERBOAT_RUNTIME_DIR`, `PAPERBOAT_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CONFIG_HOME` and `TMPDIR` under `<dir>`, and its own `XDG_RUNTIME_DIR` in `/run/user/<uid>/pb-sandbox` | around `golden.sh` (which makes this checkout's own without one: `sandbox.sh -- <command>`, in `~/.cache/pbs/<id>`) and `golden.py`, which refuses to run outside one |
+| `sandbox.sh <dir> <command>...` | a command against a private podman store, `PAPERBOAT_RUNTIME_DIR`, `PAPERBOAT_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CONFIG_HOME`, `TMPDIR` and `HOME` (new hubs' `~/Documents/paperboat`, `XDG_DOCUMENTS_DIR`) under `<dir>`, and its own `XDG_RUNTIME_DIR` in `/run/user/<uid>/pb-sandbox` | around `golden.sh` (which makes this checkout's own without one: `sandbox.sh -- <command>`, in `~/.cache/pbs/<id>`) and `golden.py`, which refuses to run outside one |
 | `golden.sh <folder>/...` | `golden.py --strict` over some groups | `scripts/golden.sh julix/` |
 | `sandbox-test.sh` | the guard's own test: with nothing set, `--check` refuses and `--` makes a sandbox where nothing is yours | CI (`golden.yml`); after a change to `sandbox.sh` |
 | `fetch-paperboat.sh <dir> [<tag>]` | paperboat and paperboatd from a release's rpm, unpacked | before `golden.sh simplicial/` without an installed paperboat |
