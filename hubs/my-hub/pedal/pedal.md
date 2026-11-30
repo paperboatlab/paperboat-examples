@@ -17,7 +17,7 @@ This is the signal chain, drawn as a quick diagram. It is a picture file, `diagr
 
 ## The filter, in Articula
 
-[[ToneFilter.mo]] is a Modelica model: a few lines that say *what* the circuit is (one resistor, one capacitor, a 1 kHz test tone), not how to compute it. Open this `pedal` folder in Articula (File › Open folder…), double-click ToneFilter, press Check (it should be balanced: as many equations as unknowns), then Simulate. You should see `vout` follow `vin`, smaller and a little late: the cap only lets through about 0.59 of a 1 kHz tone.
+[[ToneFilter.mo]] is a Modelica model: a few lines that say *what* the circuit is (one resistor, one capacitor, a 1 kHz test tone), not how to compute it. Open this `pedal` folder in Articula (File › Open folder…), double-click ToneFilter, press Check (it should be balanced: as many equations as unknowns), then Simulate. You should see `vout` follow `vin`, smaller and a little late: the filter only lets through about 0.59 of a 1 kHz tone.
 
 Embedded, the model shows as a card: its name, its description and **Open in Articula**.
 

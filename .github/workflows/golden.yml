@@ -92,11 +92,13 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      # cooling: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout
+      # cooling and plot: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout
       # with the control toolkit (and the optimization one it links), as `paperboat toolkit install control` does;
       # index: node
       - uses: julia-actions/setup-julia@v2
         with: { version: '1.11' }
+      # ~/.julia: the hub's packages (JulixPlot, for the plot check), kept between runs
+      - uses: julia-actions/cache@v2
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/omc-home

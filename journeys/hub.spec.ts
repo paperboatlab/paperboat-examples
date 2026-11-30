@@ -16,7 +16,7 @@ const banner = (page: Page) => page.getByRole('note', {name: /an example/});
 test('My Hub opens read-only, and its tutorial step works', async ({open, launcher}, info) => {
   test.setTimeout(600_000);
   if (app() === 'simplicial') {
-    // tutorial step 6: the Step flow on the scratchpad. Simplicial on the flow's folder, the flow opened by the page's
+    // tutorial step 7: the Step flow on the scratchpad. Simplicial on the flow's folder, the flow opened by the page's
     // ?open= (it starts the scratchpad: simplicial#112); `paperboat open <flow>.psf` doesn't find it yet (simplicial#92)
     const since = browserLog().length;
     sh(['app', 'open', 'simplicial', join(hub, 'balcony')], 60_000);
@@ -41,7 +41,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
   if (app() !== 'julix') await readOnly();
 
   if (app() === 'julix') {
-    // tutorial step 5, Julix's half: knobs.jl runs (in the example's scratch copy), its variables in the Workspace
+    // tutorial step 6, Julix's half: knobs.jl runs (in the example's scratch copy), its variables in the Workspace
     await page.getByRole('treeitem', {name: 'knobs.jl'}).click();
     await page.locator('.cm-content').first().waitFor();
     await page.keyboard.press('F5');
@@ -53,7 +53,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
   }
 
   if (app() === 'articula') {
-    // tutorial step 7: ToneFilter.mo checks balanced and simulates
+    // tutorial step 8: ToneFilter.mo checks balanced and simulates
     await expect(async () => {
       await page.getByRole('treeitem').filter({hasText: 'ToneFilter'}).first().dblclick();
       await expect(page.getByText('No model open')).toHaveCount(0, {timeout: 3_000});
@@ -72,7 +72,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     await page.getByRole('button', {name: 'Important files only'}).click();
     await expect(page.getByRole('treeitem', {name: 'Project.toml'})).toBeVisible();
     await page.getByRole('button', {name: 'Important files only'}).click();
-    // step 4: a run card (summary.py on survey.csv) runs in the example, and its output is cached
+    // step 5: a run card (summary.py on survey.csv) runs in the example, and its output is cached
     await page.getByRole('treeitem', {name: /hw2\.md/}).click();
     const card = page.getByRole('group', {name: /^Run card .*summary\.py$/});
     await card.getByRole('button', {name: /^(Run|Rerun)/}).first().click();   // Rerun: a run of an older text, kept
@@ -80,7 +80,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     await expect(card.getByText(/cached ·/)).toBeVisible();
     await shot(page, info, 'card');
 
-    // step 8: Copy, then in the copy a table cell typed, a diagram box drawn, the missing reading-list created
+    // step 9: Copy, then in the copy a table cell typed, a diagram box drawn, the missing reading-list created
     const to = join(root, 'work', 'copies', 'my-hub');
     rmSync(to, {recursive: true, force: true});
     mkdirSync(to, {recursive: true});
@@ -128,7 +128,8 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
 
 test('My Hub: the coffee cards run in Julia, and plot.jl draws its JulixPlot figure', async ({open, launcher}, info) => {
   test.skip(app() !== 'malachite', "Malachite's notes");
-  // as malachite.spec's Julia cell: on CI runners the hub's first Julia install ends at once on some runs (malachite#93)
+  // as malachite.spec's Julia cell: on CI runners the hub's first Julia install ends at once on some runs (malachite#93);
+  // there the golden check `plot` (hubs/my-hub/example.toml) runs plot.jl and checks its figure instead
   test.skip(!!process.env.CI, "malachite#93: on CI runners the hub's Julia install exits 0 with no log on some runs");
   test.setTimeout(900_000);
   const page = await openFolder(launcher, await open('malachite'), hub);

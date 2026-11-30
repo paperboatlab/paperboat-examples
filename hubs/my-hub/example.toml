@@ -22,6 +22,16 @@ output = "toml"
 golden = "golden/cooling.json"
 rtol = 1e-9
 
+# JulixPlot: the homework's figure (plot.jl), drawn headless and saved as SVG
+[[check]]
+name = "plot"
+requires = ["julia"]
+build = [["julia", "--project=.", "--startup-file=no", "-e", "import Pkg; Pkg.instantiate()"]]
+run = ["julia", "--project=.", "--startup-file=no", "golden/plot.jl"]
+timeout = 1800
+output = "json"
+golden = "golden/plot.json"
+
 # Python: the stats homework on its CSV
 [[check]]
 name = "survey"

@@ -10,7 +10,7 @@ tags: [uni, stats, python]
 
 # Does sleep predict coffee?
 
-Homework 2 for Stats. Twenty-four of us answered two questions: how many hours did you sleep, and how many cups of coffee did you drink the next day? The answers are in a CSV file, [[survey.csv]]: one row per student (hours of sleep, cups of coffee), with a header row naming the columns. Click the link to see it as a table.
+Homework 2 for Stats. Twenty-four of us answered two questions: how many hours did you sleep, and how many cups of coffee did you drink the next day? The answers are in a CSV file, [[survey.csv]]: one row per student (hours of sleep, cups of coffee), with a header row naming the columns. Click the link to see its numbers drawn, and the file itself under the drawing.
 
 The question is whether the two go together, and how strongly. Pearson's r measures that: -1 is a perfect line going down, 0 is no relation, +1 a perfect line going up. A least-squares line then says how many cups one more hour of sleep is worth.
 
