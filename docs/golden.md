@@ -5,7 +5,7 @@ beside it, within tolerances. An example is any folder with an `example.toml`; `
 
 ```sh
 python3 golden.py                       # every example
-python3 golden.py julix/ hubs/furuta-lab  # a group, or some examples
+python3 golden.py julix/ malachite/tank-lab  # a group, or some examples
 python3 golden.py --update simplicial/09-modular-synth-cpp   # rewrite its golden files from a run
 python3 golden.py --list                # what there is
 python3 golden.py --strict simplicial/  # a skip fails too: CI, where the tools are installed
@@ -92,7 +92,6 @@ that moved it.
   `output = "json"`. That it renders has no headless check yet:
   `{malachite}/bin/malachite <folder> --port <n>` serves it, for a browser.
 - **hub:** one check per app (or per flow), each with its `dir` in the hub, plus the malachite
-  check over the whole hub. A hub's own scripts may rewrite its files (`hubs/furuta-lab`'s
-  `tools/make_runs.jl` does): its check runs them on a copy and prints the results. Where a flow's
-  last values are noise (a loop that hunts), a small script runs the station and prints figures of
-  merit from its traces instead (`hubs/furuta-lab/golden/flow.py`, `output = "json"`).
+  check over the whole hub. A hub's own scripts may rewrite its files: its check runs them on a
+  copy and prints the results. Where a flow's last values are noise (a loop that hunts), a small
+  script runs the station and prints figures of merit from its traces instead (`output = "json"`).
