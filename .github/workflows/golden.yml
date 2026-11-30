@@ -70,6 +70,8 @@ jobs:
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CCACHE_MAXSIZE: 1G
+          CCACHE_BASEDIR: ${{ github.workspace }}  # each station's own build dir: relative paths, so they share hits
+          CCACHE_NOHASHDIR: "true"
 
   julix:
     name: Julix folders
