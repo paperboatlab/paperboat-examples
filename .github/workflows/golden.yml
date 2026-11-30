@@ -1,5 +1,7 @@
 # The golden harness (docs/golden.md) over each group of examples, each job with the tools its
-# group needs; a pending example is listed, not run.
+# group needs; a pending example is listed, not run. The logic is in scripts/ (scripts/README.md).
+# On a pull request a group runs only when its folder or the golden tooling changed (a skipped job
+# reports success); on dev and main every group runs.
 name: golden
 
 on:
@@ -9,11 +11,30 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      simplicial: ${{ steps.c.outputs.simplicial }}
+      julix: ${{ steps.c.outputs.julix }}
+      modelica: ${{ steps.c.outputs.modelica }}
+      malachite: ${{ steps.c.outputs.malachite }}
+      hubs: ${{ steps.c.outputs.hubs }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 2 }
+      - id: c
+        env: { TOOLING: "golden.py,scripts,tools,.github/workflows/golden.yml" }
+        run: scripts/changed.sh simplicial=simplicial,$TOOLING julix=julix,$TOOLING modelica=modelica,$TOOLING malachite=malachite,$TOOLING hubs=hubs,$TOOLING
+
+  # a job runs when its group changed, off a pull request, or when `changes` failed
   simplicial:
     name: Simplicial stations
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.simplicial != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -30,22 +51,20 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build \
             libopencv-core-dev libopencv-imgproc-dev libopencv-imgcodecs-dev rpm2cpio cpio
-          for t in optimization control opencv; do cp -r .toolkits/$t/engine/toolkit/$t .simplicial/engine/toolkit/; done
+      - run: scripts/install-toolkits.sh .simplicial .toolkits/optimization .toolkits/control .toolkits/opencv
       # paperboat and paperboatd from the newest release's rpm: the Python levels lease their runtime
-      # from paperboatd (docker here), as on a desktop
-      - run: |
-          tag=$(gh release list -R paperboatlab/paperboat -L 1 --json tagName -q '.[0].tagName')
-          gh release download "$tag" -R paperboatlab/paperboat -p 'paperboat-cli-*.x86_64.rpm' -D "$RUNNER_TEMP"
-          mkdir -p "$RUNNER_TEMP/paperboat" && cd "$RUNNER_TEMP/paperboat" && rpm2cpio "$RUNNER_TEMP"/paperboat-cli-*.rpm | cpio -idm --quiet
-          echo "$RUNNER_TEMP/paperboat/usr/bin" >> "$GITHUB_PATH"
+      # from paperboatd, as on a desktop
+      - run: scripts/fetch-paperboat.sh "$RUNNER_TEMP/paperboat"
         env: { GH_TOKEN: "${{ github.token }}" }
-      - run: paperboat runtime list && python3 golden.py --strict simplicial/
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh simplicial/
         env:
           SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
           CMAKE_GENERATOR: Ninja
 
   julix:
     name: Julix folders
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.julix != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -53,10 +72,12 @@ jobs:
         with: { version: '1.11' }
       # ~/.julia: the folders' packages (JulixPlot, CasADiNative and its JLLs), which each check instantiates
       - uses: julia-actions/cache@v2
-      - run: python3 golden.py --strict julix/
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh julix/
 
   modelica:
     name: Modelica models
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.modelica != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -66,15 +87,13 @@ jobs:
           path: ${{ runner.temp }}/omc-home
           key: omc-1.27.1-msl-4.1.0
       # omc from the OpenModelica image, called as `omc` by the models' checks
-      - run: |
-          docker pull -q docker.io/openmodelica/openmodelica:v1.27.1-minimal
-          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
-          printf '#!/bin/sh\nexec docker run --rm -v "$PWD:$PWD" -v "%s:/omc" -w "$PWD" -u "$(id -u):$(id -g)" --tmpfs /tmp -e HOME=/omc docker.io/openmodelica/openmodelica:v1.27.1-minimal omc "$@"\n' "$RUNNER_TEMP/omc-home" > "$RUNNER_TEMP/bin/omc"
-          chmod +x "$RUNNER_TEMP/bin/omc" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - run: omc --version && python3 golden.py --strict modelica/
+      - run: scripts/omc-docker.sh "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh modelica/
 
   malachite:
     name: Malachite hubs
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.malachite != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -82,12 +101,14 @@ jobs:
         with: { repository: paperboatlab/malachite, path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: python3 golden.py --strict malachite/
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh malachite/
         env:
           MALACHITE_DIR: ${{ github.workspace }}/.malachite-app
 
   hub:
     name: Hubs across the apps
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.hubs != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -100,24 +121,20 @@ jobs:
         with:
           path: ${{ runner.temp }}/omc-home
           key: omc-1.27.1-msl-4.1.0
-      - run: |
-          docker pull -q docker.io/openmodelica/openmodelica:v1.27.1-minimal
-          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
-          printf '#!/bin/sh\nexec docker run --rm -v "$PWD:$PWD" -v "%s:/omc" -w "$PWD" -u "$(id -u):$(id -g)" --tmpfs /tmp -e HOME=/omc docker.io/openmodelica/openmodelica:v1.27.1-minimal omc "$@"\n' "$RUNNER_TEMP/omc-home" > "$RUNNER_TEMP/bin/omc"
-          chmod +x "$RUNNER_TEMP/bin/omc" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: scripts/omc-docker.sh "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/simplicial, path: .simplicial }
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/simplicial-toolkit-optimization, ref: v0.1.1, path: .tk-optimization }
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/simplicial-toolkit-control, ref: v0.1.2, path: .tk-control }
-      - run: cp -r .tk-optimization/engine/toolkit/optimization .tk-control/engine/toolkit/control .simplicial/engine/toolkit/
+      - run: scripts/install-toolkits.sh .simplicial .tk-optimization .tk-control
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/malachite, path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: python3 golden.py --strict hubs/
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh hubs/
         env:
           SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
           MALACHITE_DIR: ${{ github.workspace }}/.malachite-app

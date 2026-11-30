@@ -36,6 +36,12 @@ on:
   pull_request:
     paths: ["journeys/**", ".github/workflows/journeys.yml"]
 
+# its own group, not the caller's: a release that calls this would otherwise wait on itself. Only a pull request's
+# run is cancelled by a newer push; a release's, the nightly's and a dispatched one never are.
+concurrency:
+  group: journeys-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
