@@ -159,7 +159,8 @@ test('Julix → Simplicial by a .psf, the hub tree, Alt Left back to Julix, Alt 
   const page = await openFolder(launcher, await open('julix'), lab);
   const windows = launcher.windows().length;
   await page.getByRole('treeitem', {name: /^live\.psf/}).click();
-  await expect.poll(() => page.url(), {timeout: 60_000}).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/\?open=live\.psf/);
+  // Simplicial's page at the file; once it has the file there it may say its station instead (?station=…)
+  await expect.poll(() => page.url(), {timeout: 60_000}).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/\?(open=live\.psf|station=)/);
   await expect(page).toHaveTitle(/Simplicial/, {timeout: 60_000});
   await expect(page.locator('.pg-flow .sum')).toContainText('live.psf', {timeout: 120_000});
   expect(launcher.windows()).toHaveLength(windows);
