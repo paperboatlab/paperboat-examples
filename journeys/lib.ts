@@ -134,12 +134,20 @@ export async function windowAt(launcher: ElectronApplication, match: RegExp, o: 
 }
 async function ready(page: Page) {
   await page.setViewportSize({width: 1280, height: 800});
-  await page.getByRole('banner').first().waitFor({timeout: 60_000})  // the page is up: its bar is drawn
+  const bar = () => page.getByRole('banner').first().waitFor({timeout: 60_000})  // the page is up: its bar is drawn
     .catch(e => { throw new Error(`the window at ${page.url()} never drew its bar: ${e.message}`); });
+  await bar();
   await page.bringToFront();
   // a key sent before the window's first frames after the resize is dropped, before any keydown (Ctrl K then never
-  // opened the search, up to ~0.5 s after the bar): two frames drawn are the page taking keys
-  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // opened the search, up to ~0.5 s after the bar): two frames drawn are the page taking keys. A page that goes on
+  // to its next one meanwhile (Simplicial's example) is waited for in that one.
+  const drawn = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await drawn().catch(async e => {
+    if (!/context was destroyed|navigat/i.test(e.message)) throw e;
+    await page.waitForLoadState();
+    await bar();
+    await drawn();
+  });
   return page;
 }
 
