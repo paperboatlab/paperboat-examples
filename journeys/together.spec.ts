@@ -144,3 +144,47 @@ test('a .md clicked in Julix turns the window into Malachite; New window opens a
     else writeFileSync(settings, was);
   }
 });
+
+// The hub's files and the way back (paperboat-ui#129): Julix opens a .psf, the window becomes Simplicial (morph mode);
+// the well's Files key opens the hub tree over the bay (Simplicial has no Files panel); Alt Left goes back to Julix
+// through the morph; Switch app… (Alt A) lists Simplicial, still running on the folder, and takes the window there again.
+test('Julix → Simplicial by a .psf, the hub tree, Alt Left back to Julix, Alt A to Simplicial again', async ({open, launcher}, info) => {
+  test.setTimeout(300_000);
+  needsMachineToItself();
+  const lab = join(root, 'work', 'hub-files');
+  mkdirSync(lab, {recursive: true});
+  writeFileSync(join(lab, 'live.psf'), `${JSON.stringify(FLOW, null, 2)}\n`);
+  writeFileSync(join(lab, 'fit.jl'), 'k = 2.5\n');
+  writeFileSync(join(lab, 'step.md'), '# Step\n');
+  const page = await openFolder(launcher, await open('julix'), lab);
+  const windows = launcher.windows().length;
+  await page.getByRole('treeitem', {name: /^live\.psf/}).click();
+  await expect.poll(() => page.url(), {timeout: 60_000}).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/\?open=live\.psf/);
+  await expect(page).toHaveTitle(/Simplicial/, {timeout: 60_000});
+  await expect(page.locator('.pg-flow .sum')).toContainText('live.psf', {timeout: 120_000});
+  expect(launcher.windows()).toHaveLength(windows);
+
+  // the well's Files key: the hub tree over the bay, every file of the folder in it
+  knownBug('paperboat-ui#129', 'the hub tree, Switch app… and Back through a morph are in no release yet');
+  await page.getByRole('button', {name: 'Files', exact: true}).click();
+  const tree = page.locator('.hub-fly');
+  await expect(tree.getByRole('treeitem', {name: /^fit\.jl/})).toBeVisible({timeout: 30_000});
+  await expect(tree.getByRole('treeitem', {name: /^step\.md/})).toBeVisible();
+  await shot(page, info, 'tree');
+  await page.keyboard.press('Escape');
+  await expect(tree).toHaveCount(0);
+
+  // Alt Left: back to Julix through the morph, its Files there
+  await page.locator('.pg-flow .sum').click();
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect(page).toHaveTitle(/Julix/, {timeout: 60_000});
+  await expect(page.getByRole('treeitem', {name: /^fit\.jl/})).toBeVisible({timeout: 60_000});
+  await shot(page, info, 'back');
+
+  // Alt A: Simplicial runs on this folder; choosing it takes the window there
+  await page.keyboard.press('Alt+a');
+  await page.locator('.search-row', {hasText: 'Simplicial'}).first().click();
+  await expect(page).toHaveTitle(/Simplicial/, {timeout: 60_000});
+  expect(launcher.windows()).toHaveLength(windows);
+  await shot(page, info, 'switched');
+});
