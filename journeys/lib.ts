@@ -210,8 +210,9 @@ export async function stopAll() {
 /** Each project starts as a new user would: no recent files or hubs, no app settings or page storage (the apps share these, so
  *  one project's folders would show on the next one's Start page). Installs, images and package folders stay. */
 function freshUser() {
-  // launcher/: the Launcher's userData, where every app window keeps its page storage
-  for (const f of ['recent.json', 'hubs.toml', 'hubs', 'launcher']) rmSync(join(env.PAPERBOAT_HOME, f), {recursive: true, force: true});
+  // launcher/: the Launcher's userData, where every app window keeps its page storage; settings.json: every app's
+  // settings (paperboat settings), so one project's Vim keys don't start the next one in Vim
+  for (const f of ['recent.json', 'hubs.toml', 'hubs', 'launcher', 'settings.json']) rmSync(join(env.PAPERBOAT_HOME, f), {recursive: true, force: true});
   rmSync(join(env.XDG_CONFIG_HOME, 'paperboat'), {recursive: true, force: true});
 }
 
