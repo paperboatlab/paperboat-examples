@@ -23,6 +23,9 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     const {page} = await windowAt(launcher, /127\.0\.0\.1:\d+/, {since, title: 'Simplicial', timeout: 60_000, old: new Set(launcher.windows())});
     await page.goto(new URL('/?open=:watering.psf', page.url()).href);
     await expect(banner(page)).toContainText('read-only', {timeout: 60_000});
+    // Run is in the run notch from simplicial#204: hovering its key opens it (an older build has the key in its dock)
+    const notch = page.getByRole('button', {name: 'Run controls'});
+    if (await notch.count()) await notch.hover();
     await page.getByRole('button', {name: 'Run', exact: true}).click();
     await expect(page.locator('.run-status.status-done')).toBeVisible({timeout: 120_000});
     await page.getByRole('button', {name: /^Console/}).click();
