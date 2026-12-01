@@ -137,6 +137,9 @@ async function ready(page: Page) {
   await page.getByRole('banner').first().waitFor({timeout: 60_000})  // the page is up: its bar is drawn
     .catch(e => { throw new Error(`the window at ${page.url()} never drew its bar: ${e.message}`); });
   await page.bringToFront();
+  // a key sent before the window's first frames after the resize is dropped, before any keydown (Ctrl K then never
+  // opened the search, up to ~0.5 s after the bar): two frames drawn are the page taking keys
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   return page;
 }
 
