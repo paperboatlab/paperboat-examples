@@ -21,7 +21,11 @@ test('a model: Check says it is balanced, and Export station makes a .pst', asyn
   await expect(page.getByText('0 errors · 0 warnings')).toBeVisible();
   await shot(page, info, 'check');
 
-  await page.getByRole('button', {name: /^Export station/}).click();
+  // Model › Export as › Station…: the dialog on Station (the station's keys moved into the run notch, articula#100)
+  await page.keyboard.press('Escape');  // the Console window the Check opened
+  await page.getByRole('menubar').getByRole('menuitem', {name: 'Model', exact: true}).click();
+  await page.getByRole('menuitem', {name: /^Export as/}).hover();
+  await page.getByRole('menuitem', {name: /^Station…/}).click();
   const ask = page.getByRole('dialog');
   await expect(ask).toContainText('Station');
   await shot(page, info, 'export');

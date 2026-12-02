@@ -63,7 +63,8 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     }).toPass({timeout: 120_000});
     await page.getByRole('button', {name: 'Check', exact: true}).click();
     await expect(page.getByText(/balanced · 2 \/ 2 equations/)).toBeVisible({timeout: 300_000});
-    await page.getByRole('button', {name: 'Simulate', exact: true}).click();
+    await page.keyboard.press('Escape');  // the Console window the Check may have opened
+    await page.keyboard.press('Control+r');  // Simulate (Ctrl R): its key is in the run notch since articula#100
     await expect(page.locator('.sim-status')).toContainText('completed', {timeout: 300_000});
     await shot(page, info);
   }
