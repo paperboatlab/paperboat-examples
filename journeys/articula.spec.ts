@@ -17,7 +17,7 @@ test('a model: Check says it is balanced, and Export station makes a .pst', asyn
   }).toPass({timeout: 120_000});
 
   await page.getByRole('button', {name: 'Check', exact: true}).click();
-  await expect(page.getByText(/balanced · 1 \/ 1 equations/)).toBeVisible({timeout: 300_000});
+  await expect(page.getByLabel('Equation and unknown balance')).toContainText('1 / 1', {timeout: 300_000});  // the balance itself (the old card's or the run notch's), not its live region
   await expect(page.getByText('0 errors · 0 warnings')).toBeVisible();
   await shot(page, info, 'check');
 
