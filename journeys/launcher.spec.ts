@@ -1,16 +1,27 @@
-// The Launcher: the Toolkits page renders, and Check for updates shows its toast; Update now runs the installer (a
-// stand-in for pkexec: setup.ts) on the release's packages.
+// The Launcher: the toolkits are listed (on Packages, Available, from paperboatlab's index since paperboat 0.3.0's P6,
+// paperboat#305; on the Toolkits page before), and Check for updates shows its toast; Update now runs the installer
+// (a stand-in for pkexec: setup.ts) on the release's packages.
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {expect, home, root, shot, test} from './lib.ts';
 
-test('Toolkits: the page lists the toolkits', async ({launcher}, info) => {
+test('Packages: Available lists the toolkits', async ({launcher}, info) => {
   const page = home(launcher);
   await page.setViewportSize({width: 1280, height: 800});
-  await page.getByRole('navigation', {name: 'Launcher pages'}).getByRole('button', {name: 'Toolkits'}).click();
-  const toolkits = page.getByRole('region', {name: 'Toolkits'});
-  await expect(toolkits).toBeVisible();
-  for (const t of ['control', 'optimization', 'opencv']) await expect(toolkits.getByText(t, {exact: false}).first()).toBeVisible();
+  const nav = page.getByRole('navigation', {name: 'Launcher pages'});
+  const packages = nav.getByRole('button', {name: 'Packages'});
+  await expect(packages.or(nav.getByRole('button', {name: 'Toolkits'}))).toBeVisible();
+  const now = await packages.isVisible();  // paperboat 0.3.0 on; else the release before: the newest a pull request's run installs, until 0.3.1
+  const list = now ? page.getByRole('region', {name: 'Packages'}).first() : page.getByRole('region', {name: 'Toolkits'});
+  if (now) {
+    await packages.click();
+    await page.getByRole('tab', {name: /Available/}).click();
+    await expect(list.locator('.pp-row').first()).toBeVisible({timeout: 60_000});  // the index is cloned on first use
+  } else {
+    await nav.getByRole('button', {name: 'Toolkits'}).click();
+    await expect(list).toBeVisible();
+  }
+  for (const t of ['control', 'optimization', 'opencv']) await expect(list.getByText(t, {exact: false}).first()).toBeVisible();
   await shot(page, info);
 });
 
