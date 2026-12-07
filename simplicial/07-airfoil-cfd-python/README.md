@@ -76,8 +76,8 @@ The lattice is pure NumPy; a full run is a few seconds on a laptop.
 
 The station's code runs out of process, in a Python runtime `paperboatd` leases; `station.py`
 registers each type with its definition (Simplicial's docs/stations.rst). The lattice needs numpy,
-which lives in the station's package volume, never on the host:
-`paperboat package add python numpy --project .`. The tunnel is a station object: the blocks
+which paperboat installs for you, never on the host:
+`paperboat package add python numpy`. The tunnel is a station object: the blocks
 reach it through `state.current()`; `alpha` and `flow_speed` reach the Flow through Variable
 blocks, so moving them acts at once.
 

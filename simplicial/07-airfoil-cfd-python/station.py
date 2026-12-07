@@ -7,7 +7,7 @@ velocity vectors, streamlines and force arrows.
 
 The engine loads this file into a Python runtime (paperboat_runtime): the tunnel is a station
 object, the rest are blocks, each registered with its ports and params. The lattice needs numpy,
-in the station's package volume: `paperboat package add python numpy --project .`.
+installed for you: `paperboat package add python numpy`.
 """
 
 import glob

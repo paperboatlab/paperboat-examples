@@ -89,7 +89,7 @@ that moved it.
   registry: an alias as its kind, an unknown kind as a note), and the unresolved links
   (`"unresolved": []` in the golden file is the check that every link resolves):
   `run = ["node", "{repo}/tools/malachite-index.ts", "{malachite}", "."]`, `requires = ["node"]`,
-  `output = "json"`. That it renders has no headless check yet:
+  `output = "json"`. The checkout needs its packages (`npm ci`): its server's code imports the kit. That it renders has no headless check yet:
   `{malachite}/bin/malachite <folder> --port <n>` serves it, for a browser.
 - **hub:** one check per app (or per flow), each with its `dir` in the hub, plus the malachite
   check over the whole hub. A hub's own scripts may rewrite its files: its check runs them on a

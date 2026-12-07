@@ -118,6 +118,9 @@ jobs:
         with: { repository: paperboatlab/malachite, path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      # its server's code imports the kit (tools/malachite-index.ts runs it): its packages, no scripts
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .malachite-app
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh malachite/
         env:
           MALACHITE_DIR: ${{ github.workspace }}/.malachite-app
@@ -154,6 +157,9 @@ jobs:
         with: { repository: paperboatlab/malachite, path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      # its server's code imports the kit (tools/malachite-index.ts runs it): its packages, no scripts
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: .malachite-app
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh hubs/
         env:
           SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
