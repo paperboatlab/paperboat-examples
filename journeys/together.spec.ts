@@ -166,7 +166,7 @@ test('Julix → Simplicial by a .psf, the hub tree, Alt Left back to Julix, Alt 
   expect(launcher.windows()).toHaveLength(windows);
 
   // the well's Files key: the hub tree over the bay, every file of the folder in it
-  knownBug('paperboat-ui#129', 'the hub tree, Switch app… and Back through a morph are in no release yet');
+  knownBug('paperboat-ui#129', 'the hub tree, Switch app… and Back through a morph are in no Simplicial up to 0.3.0 (they came with simplicial#417)', {simplicial: '0.3.0'});
   await page.getByRole('button', {name: 'Files', exact: true}).click();
   const tree = page.locator('.hub-fly');
   await expect(tree.getByRole('treeitem', {name: /^fit\.jl/})).toBeVisible({timeout: 30_000});
