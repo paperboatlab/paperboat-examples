@@ -3,7 +3,7 @@
 # Prints the bin folder and, in CI, puts it on the PATH. Needs gh (GH_TOKEN), rpm2cpio and cpio.
 set -euo pipefail
 [ $# -ge 1 ] || { sed -n 2p "$0" >&2; exit 2; }
-dir=$(realpath -m "$1")
+dir=$(mkdir -p "$1" && cd "$1" && pwd -P)  # macOS's realpath has no -m
 tag=${2:-$(gh release list -R paperboatlab/paperboat -L 1 --json tagName -q '.[0].tagName')}
 [ -n "$tag" ] || { echo "fetch-paperboat.sh: no paperboat release" >&2; exit 1; }
 mkdir -p "$dir"
