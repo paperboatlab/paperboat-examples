@@ -148,31 +148,51 @@ async function ready(page: Page) {
     await bar();
     await drawn();
   });
-  await declineMsl(page);
+  // An Articula that offers the library: answered from here on, for every window a journey opens
+  if (offersMsl()) {
+    void declineMsl(page);
+    // The first Articula window of a run meets the offer a little after its bar: waited for here, so that it is
+    // answered before the journey's first click. No offer in that time (an answer kept from before, a slow omc): the
+    // journey goes on, and the offer is declined whenever it comes.
+    if (!mslAnswered && /(^|\s·\s)Articula$/.test(await page.title())) {
+      const no = mslOffer(page);
+      await no.waitFor({state: 'visible', timeout: 30_000}).catch(() => {});
+      await no.waitFor({state: 'hidden', timeout: 5_000}).catch(() => {}); // answered (above), its scrim gone
+    }
+  }
   return page;
 }
 
-/** Articula from 0.5.0 asks, once a window and as soon as omc's session is up, whether to install the Modelica
- *  Standard Library: a boxed dialog on a scrim that takes every click until it is answered. The journeys work without
- *  the library, as they always have, so the offer is declined as soon as it shows: "Not now", or "Keep mine" where a
- *  Modelica of the user's is in the way. Never "Install". Up to 0.4.0 there is no offer, and nothing is waited for. */
-let mslDeclined = false;  // this run has answered one: a later window's own offer shows at once, or not at all
+/** Articula 0.5.0's first-run offer of the Modelica Standard Library (articula#294, articula#307): once omc's session
+ *  is up, a window asks the server for it, and the offer's scrim takes every pointer and key until it is answered, so
+ *  every click after it opens times out. The journeys run without the library, as they always have: "Not now" (or
+ *  "Keep mine", where a Modelica of the user's is in the package's way) is answered to the server, which never asks
+ *  again. Install and Replace are never clicked. */
+const mslOffer = (page: Page) =>
+  page
+    .getByRole('dialog', {name: /^(Install the|Use the index's) Modelica Standard Library\?$/})
+    .getByRole('button', {name: /^(Not now|Keep mine)/}); // the key's name is its label, then its Esc hint: "Not nowEsc"
+/** Whether the installed Articula is one that offers the library (0.5.0 and later). None where Articula isn't installed. */
+const offersMsl = () => {
+  const v = versionOf('articula');
+  return !!v && !atMost(v, '0.4.0');
+};
+/** The answer reached the server from this worker: the windows after it are only checked, not waited for. */
+let mslAnswered = false;
+/** Declines the offer for as long as the window is open: a window opened before the answer reached the server asks
+ *  for itself, and the offer comes a little after the bar (it waits for omc's session), whenever that is. */
 async function declineMsl(page: Page) {
-  const articula = await page.evaluate(() => document.documentElement.dataset.app).catch(() => '');
-  if (articula !== 'articula' || atMost(versionOf('articula'), '0.4.0')) return;
-  const offer = page.getByRole('dialog', {name: /Modelica Standard Library\?$/});
-  const no = offer.getByRole('button', {name: /^(Not now|Keep mine)/});
-  /** The next offer this window shows within `within` ms, answered: true, or false where there is none (or the window closed). */
-  const answer = async (within: number) => {
-    if (!await offer.waitFor({state: 'visible', timeout: within}).then(() => true, () => false)) return false;
-    mslDeclined = await no.click({timeout: 10_000}).then(() => true, () => false);
-    await offer.waitFor({state: 'detached', timeout: 10_000}).catch(() => {});
-    return true;
-  };
-  // this window's own offer, before the journey's first click
-  await answer(mslDeclined ? 3_000 : 30_000);
-  // and any later one, behind the journey: a window opened before the server had the answer shows its own
-  (async () => { while (await answer(600_000)); })();
+  const no = mslOffer(page);
+  for (;;) {
+    try {
+      await no.waitFor({state: 'visible', timeout: 10 * 60_000});
+    } catch {
+      return; // the window closed, or went to another page: nothing left to answer
+    }
+    await no.click({timeout: 5_000}).catch(() => {}); // a click lost to a closing window: looked for again
+    mslAnswered = true;
+    await no.waitFor({state: 'hidden', timeout: 5_000}).catch(() => {});
+  }
 }
 
 /** Simplicial's stations and pages, and Julix's sharing, meet in /tmp/paperboat-runtime and on ports 51301–51312,
