@@ -148,7 +148,31 @@ async function ready(page: Page) {
     await bar();
     await drawn();
   });
+  await declineMsl(page);
   return page;
+}
+
+/** Articula from 0.5.0 asks, once a window and as soon as omc's session is up, whether to install the Modelica
+ *  Standard Library: a boxed dialog on a scrim that takes every click until it is answered. The journeys work without
+ *  the library, as they always have, so the offer is declined as soon as it shows: "Not now", or "Keep mine" where a
+ *  Modelica of the user's is in the way. Never "Install". Up to 0.4.0 there is no offer, and nothing is waited for. */
+let mslDeclined = false;  // this run has answered one: a later window's own offer shows at once, or not at all
+async function declineMsl(page: Page) {
+  const articula = await page.evaluate(() => document.documentElement.dataset.app).catch(() => '');
+  if (articula !== 'articula' || atMost(versionOf('articula'), '0.4.0')) return;
+  const offer = page.getByRole('dialog', {name: /Modelica Standard Library\?$/});
+  const no = offer.getByRole('button', {name: /^(Not now|Keep mine)/});
+  /** The next offer this window shows within `within` ms, answered: true, or false where there is none (or the window closed). */
+  const answer = async (within: number) => {
+    if (!await offer.waitFor({state: 'visible', timeout: within}).then(() => true, () => false)) return false;
+    mslDeclined = await no.click({timeout: 10_000}).then(() => true, () => false);
+    await offer.waitFor({state: 'detached', timeout: 10_000}).catch(() => {});
+    return true;
+  };
+  // this window's own offer, before the journey's first click
+  await answer(mslDeclined ? 3_000 : 30_000);
+  // and any later one, behind the journey: a window opened before the server had the answer shows its own
+  (async () => { while (await answer(600_000)); })();
 }
 
 /** Simplicial's stations and pages, and Julix's sharing, meet in /tmp/paperboat-runtime and on ports 51301–51312,
