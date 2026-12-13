@@ -28,7 +28,7 @@ ax2 = Axis(fig[2, 1]; title = "residual", xlabel = "t [s]")
 lines!(ax2, t, h .- response(K̂, τ̂))
 ax3 = Axis3(fig[2, 2]; title = "J(K, τ)", xlabel = "K", ylabel = "τ")
 surface!(ax3, Ks, τs, log.(C); colormap = :viridis)
-fig
+display(fig)   # shown when the file runs whole (F5) too, not only as this cell's last value
 
 ## Save it: SVG, PNG, PDF, EPS or HTML, by the file's extension
 mkpath("out")
