@@ -211,11 +211,11 @@ version = "1.8.0"
 
 [[deps.JulixPlot]]
 deps = ["Base64", "Cairo", "Colors", "FreeType2_jll", "PrecompileTools", "Printf", "SHA"]
-git-tree-sha1 = "71cc25d033241d1e4b255ab37b660d0c62bcd0e6"
-repo-rev = "e9529e736a7c0b41b4f625b7e8e2b15b7a01d3bd"
+git-tree-sha1 = "ef9d431a9ff2bd6d2cd9afec28d0a972b8fdf7c2"
+repo-rev = "13f23afbc3e237643dd965eb14e9b5875d7e39fc"
 repo-url = "https://github.com/paperboatlab/JulixPlot.jl"
 uuid = "a0581f93-fa5f-40d4-84b8-c56ea884187e"
-version = "0.2.0"
+version = "0.2.1"
 
 [[deps.LLVMOpenMP_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
