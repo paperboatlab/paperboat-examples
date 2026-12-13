@@ -82,9 +82,9 @@ that moved it.
   `installPackage(Modelica, "4.1.0", exactMatch = true)` (a no-op once installed) and
   `loadModel(Modelica, {"4.1.0"})`, and in its `uses` annotation.
 - **malachite:** Malachite has no headless check yet: its index (notes, `[[links]]`, backlinks) is
-  built only in the server (`server/index.ts`), and `paperboat hub show` reads only hubs already on
-  the machine's list. Until a command such as `malachite hub check <folder> --json` exists, a check
-  runs `tools/malachite-index.ts`, which builds the index with Malachite's own code and prints each
+  built only in the server (`server/noteIndex.ts`, `server/index.ts` before malachite#293), and
+  `paperboat hub show` reads only hubs already on the machine's list. Until a command such as
+  `malachite hub check <folder> --json` exists, a check runs `tools/malachite-index.ts`, which builds the index with Malachite's own code and prints each
   note's resolved links, backlinks, tags, number of code cells and callout kinds (Malachite's
   registry: an alias as its kind, an unknown kind as a note), and the unresolved links
   (`"unresolved": []` in the golden file is the check that every link resolves):
