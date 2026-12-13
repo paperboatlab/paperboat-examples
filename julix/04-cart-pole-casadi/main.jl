@@ -62,7 +62,7 @@ lines!(ax1, t, θ; label = "θ")
 axislegend(ax1; position = :lt)
 ax2 = Axis(fig[2, 1]; title = "Force", xlabel = "t [s]", ylabel = "u [N]")
 stairs!(ax2, t, u)
-fig
+display(fig)   # shown when the file runs whole (F5) too, not only as this cell's last value
 
 ## Results, for the golden test (examples' `out/` is not checked in)
 using TOML
