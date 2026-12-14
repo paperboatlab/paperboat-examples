@@ -46,7 +46,8 @@ const workspace = (page: Page) => work(page).locator('.panel[aria-label="Workspa
 /** The Board's own cards, by the name in their caption. */
 const cardOn = (page: Page, name: string) => board(page).locator('.board-cell', {has: page.locator('figcaption b', {hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)})});
 const onBoard = (page: Page) => page.locator('.board-switch').evaluate(e => (e as HTMLElement).dataset.board === 'true');
-const toast = (page: Page, text: string) => page.locator('.toast', {hasText: text});
+/** A note: a kit toast, or the Board's drop note (julix#253: `.drop-note`, not a toast). */
+const toast = (page: Page, text: string) => page.locator('.toast, .drop-note', {hasText: text});
 /** A card's own key (its pin, its ⋯, its ×), shown while the pointer is over the card. */
 async function key(page: Page, card: string, name: RegExp) {
   await cardOn(page, card).hover();
