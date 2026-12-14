@@ -184,10 +184,10 @@ test('the Board: run the pendulum, drag θ and Figure 1 to a Board, split, pin, 
   // θ is a Vector: from 0.5.1 (julix#224) a table of its values by index, never a plot, and its rows are what the pin
   // keeps; Julix 0.5.0 and before drew it as a line, its points what the pin keeps
   const asTable = !atMost(version, '0.5.0');
-  const theta = cardOn(page, 'θ');
-  const thetaShown = async () => asTable ? await theta.locator('table.values-table tbody tr').allInnerTexts() : await theta.locator('svg polyline').getAttribute('points');
-  await expect(asTable ? theta.locator('table.values-table tbody tr').first() : theta.locator('svg polyline')).toBeVisible({timeout: 60_000});
-  await expect(theta.locator(asTable ? 'svg polyline' : 'table.values-table'), asTable ? 'a vector is no line' : 'a line, not a table').toHaveCount(0);
+  const thetaCard = cardOn(page, 'θ');
+  const thetaShown = async () => asTable ? await thetaCard.locator('table.values-table tbody tr').allInnerTexts() : await thetaCard.locator('svg polyline').getAttribute('points');
+  await expect(asTable ? thetaCard.locator('table.values-table tbody tr').first() : thetaCard.locator('svg polyline')).toBeVisible({timeout: 60_000});
+  await expect(thetaCard.locator(asTable ? 'svg polyline' : 'table.values-table'), asTable ? 'a vector is no line' : 'a line, not a table').toHaveCount(0);
   const before = {theta: await thetaShown(), plot: hash(await cardOn(page, 'θ(t)').locator('.pb-plot2d').screenshot())};
   expect(before.theta?.length, 'θ shows its values').toBeGreaterThan(1);
   await (await key(page, 'θ', /^Pin θ/)).click();
