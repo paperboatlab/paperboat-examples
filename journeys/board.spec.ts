@@ -181,8 +181,12 @@ test('the Board: run the pendulum, drag θ and Figure 1 to a Board, split, pin, 
   await shot(page, info, 'split');
 
   // pin θ: it keeps this run, its values copied beside the Board's file
-  await expect(cardOn(page, 'θ').locator('svg polyline')).toHaveCount(1, {timeout: 60_000});
-  const before = {theta: await cardOn(page, 'θ').locator('svg polyline').getAttribute('points'), plot: hash(await cardOn(page, 'θ(t)').locator('.pb-plot2d').screenshot())};
+  // θ is a Vector: a table of its values by index, never a plot (julix#224); its rows are what the pin keeps
+  const thetaRows = () => cardOn(page, 'θ').locator('table.values-table tbody tr').allInnerTexts();
+  await expect(cardOn(page, 'θ').locator('table.values-table tbody tr').first()).toBeVisible({timeout: 60_000});
+  await expect(cardOn(page, 'θ').locator('svg polyline'), 'a vector is no line').toHaveCount(0);
+  const before = {theta: await thetaRows(), plot: hash(await cardOn(page, 'θ(t)').locator('.pb-plot2d').screenshot())};
+  expect(before.theta.length, 'θ has values in its table').toBeGreaterThan(1);
   await (await key(page, 'θ', /^Pin θ/)).click();
   await until('θ pinned in the file', () => cards(dir, file).some(c => /name = "θ"/.test(c) && /pinned = /.test(c)));
   await until('θ\'s copy beside the Board', () => {
@@ -206,7 +210,7 @@ test('the Board: run the pendulum, drag θ and Figure 1 to a Board, split, pin, 
   // the plots follow the newest run, the pinned θ keeps the one it was pinned in
   await expect.poll(async () => hash(await cardOn(page, 'θ(t)').locator('.pb-plot2d').screenshot()), {timeout: 60_000, message: 'θ(t) follows the new run'}).not.toBe(before.plot);
   await expect(cardOn(page, 'θ').locator('figcaption')).toContainText('pinned');
-  expect(await cardOn(page, 'θ').locator('svg polyline').getAttribute('points'), 'the pinned θ is the run it was pinned in').toBe(before.theta);
+  expect(await thetaRows(), 'the pinned θ is the run it was pinned in: the same rows').toEqual(before.theta);
   await shot(page, info, 'run-again');
 
   // resize θ with Arrange (its size, the file has it), and take the phase plot off with its ×; Undo is offered
