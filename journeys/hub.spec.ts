@@ -71,7 +71,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
 
   if (app() === 'malachite') {
     // step 1: Important files hide the environment; All files shows it
-    await expect(page.getByRole('treeitem', {name: /start-here/})).toBeVisible();
+    await expect(await treeFile(page, 'start-here.md')).toBeVisible();
     await expect(page.getByRole('treeitem', {name: 'Project.toml'})).toHaveCount(0);
     await page.getByRole('button', {name: 'Important files only'}).click();
     await expect(page.getByRole('treeitem', {name: 'Project.toml'})).toBeVisible();
@@ -95,7 +95,7 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
     await expect.poll(() => existsSync(copy), {message: `no copy at ${copy}`, timeout: 90_000}).toBe(true);
     const {page: mine} = await windowAt(launcher, /127\.0\.0\.1:\d+\/(?!.*example=)/, {since, title: label('malachite'), timeout: 60_000, old: before});
     await expect(banner(mine)).toHaveCount(0);
-    await mine.getByRole('treeitem', {name: /start-here/}).click();
+    await (await treeFile(mine, 'start-here.md')).click();
 
     const grid = mine.locator('.cm-table table, .pm-grid table').first();   // Live's grid, or one mode's (malachite#141)
     const text = (await mine.locator('.note .cm-content, .pm-doc').first().boundingBox())!;
