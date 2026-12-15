@@ -4,7 +4,7 @@
 import {existsSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 import type {Page} from '@playwright/test';
-import {browserLog, examples, expect, knownBug, label, needsMachineToItself, openFolder, pick, readView, root, sh, shot, test, type App, windowAt, treeFile} from './lib.ts';
+import {browserLog, examples, expect, importantFilesOnly, knownBug, label, needsMachineToItself, openFolder, pick, readView, root, sh, shot, test, type App, windowAt, treeFile} from './lib.ts';
 
 const hub = join(examples, 'hubs/my-hub');
 const app = () => test.info().project.metadata.app as App;
@@ -70,12 +70,16 @@ test('My Hub opens read-only, and its tutorial step works', async ({open, launch
   }
 
   if (app() === 'malachite') {
-    // step 1: Important files hide the environment; All files shows it
+    // step 1: the Files panel shows every file at first (malachite#451; the important ones only up to 0.7.1): Important
+    // files only hides the environment, and turned off shows it again. Both states, from either start.
     await expect(await treeFile(page, 'start-here.md')).toBeVisible();
-    await expect(page.getByRole('treeitem', {name: 'Project.toml'})).toHaveCount(0);
-    await page.getByRole('button', {name: 'Important files only'}).click();
-    await expect(page.getByRole('treeitem', {name: 'Project.toml'})).toBeVisible();
-    await page.getByRole('button', {name: 'Important files only'}).click();
+    const environment = page.getByRole('treeitem', {name: 'Project.toml'});
+    const was = await importantFilesOnly(page, true);
+    await expect(environment).toHaveCount(0);
+    await expect(await treeFile(page, 'start-here.md')).toBeVisible();
+    await importantFilesOnly(page, false);
+    await expect(environment).toBeVisible();
+    await importantFilesOnly(page, was);   // as it started
     // step 5: a run card (summary.py on survey.csv) runs in the example, and its output is cached
     await (await treeFile(page, 'uni/stats-hw2/hw2.md')).click();
     const card = page.getByRole('group', {name: /^Run card .*summary\.py$/});

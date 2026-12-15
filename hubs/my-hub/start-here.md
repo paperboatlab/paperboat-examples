@@ -14,7 +14,7 @@ Malachite is the notebook you are reading now. The other apps open the same fold
 
 ## Nine steps, about ten minutes
 
-1. **Look around.** The tree on the left shows the hub's files. It shows the *important* ones only: View › All files also shows the settings and environment files (`Project.toml`, `example.toml`…). You should see a banner at the top: this is an example, so it is read-only until you copy it.
+1. **Look around.** The tree on the left shows all the hub's files, the settings and environment files too (`Project.toml`, `example.toml`…). The ⋯ menu at the top of the tree has *Important files only*, which hides them. You should see a banner at the top: this is an example, so it is read-only until you copy it.
 2. **Link or embed.** `[[balcony]]` is a link: a word you click to open the note. `![[balcony/watering.psf]]`, with a `!`, is an embed: it draws the file inside the note. Open [[balcony]]: you should see the watering flow drawn, then just its *Each pot* frame (`#Each pot`).
 3. **Run a card.** Open [[hw4]] and press Run on the `cooling.jl` card. You should see when the coffee is drinkable, and the card's pill turns to *cached*.
 4. **See a plot.** In the same note, run the `plot.jl` card. You should see a figure: the coffee's temperature, Euler's dots against the exact curve.
