@@ -5,7 +5,7 @@ set -euo pipefail
 [ $# -eq 2 ] || { sed -n 2p "$0" >&2; exit 2; }
 "$(dirname "$0")/sandbox.sh" --check
 image=docker.io/openmodelica/openmodelica:v1.27.1-minimal
-bin=$(realpath -m "$1") home=$(realpath -m "$2")
+bin=$(mkdir -p "$1" && cd "$1" && pwd -P) home=$(mkdir -p "$2" && cd "$2" && pwd -P)  # macOS's realpath has no -m
 docker pull -q "$image"
 mkdir -p "$bin" "$home"
 printf '#!/bin/sh\nexec docker run --rm -v "$PWD:$PWD" -v "%s:/omc" -w "$PWD" -u "$(id -u):$(id -g)" --tmpfs /tmp -e HOME=/omc %s omc "$@"\n' "$home" "$image" > "$bin/omc"
