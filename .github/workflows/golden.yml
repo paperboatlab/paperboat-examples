@@ -32,6 +32,7 @@ jobs:
       - run: scripts/lint-workflows.sh  # a workflow GitHub can't parse never runs, and says so nowhere
       - run: scripts/sandbox-test.sh  # the guard golden.sh and golden.py go through
       - run: scripts/changed-test.sh  # what picks the groups below
+      - run: scripts/macos-tools-test.sh  # the scripts with macOS's realpath and no getent
       - id: c
         env: { TOOLING: "golden.py,scripts,tools,.github/workflows/golden.yml" }
         run: scripts/changed.sh simplicial=simplicial,$TOOLING julix=julix,$TOOLING modelica=modelica,$TOOLING malachite=malachite,$TOOLING hubs=hubs,$TOOLING

@@ -3,10 +3,10 @@
 # Prints the bin folder and, in CI, puts it on the PATH. Needs gh (GH_TOKEN), rpm2cpio and cpio.
 set -euo pipefail
 [ $# -ge 1 ] || { sed -n 2p "$0" >&2; exit 2; }
-dir=$(realpath -m "$1")
+mkdir -p "$1"
+dir=$(cd "$1" && pwd -P)  # resolved: macOS's realpath has no -m (#88)
 tag=${2:-$(gh release list -R paperboatlab/paperboat -L 1 --json tagName -q '.[0].tagName')}
 [ -n "$tag" ] || { echo "fetch-paperboat.sh: no paperboat release" >&2; exit 1; }
-mkdir -p "$dir"
 gh release download "$tag" -R paperboatlab/paperboat -p 'paperboat-cli-*.x86_64.rpm' -D "$dir" --clobber
 (cd "$dir" && rpm2cpio paperboat-cli-*.rpm | cpio -idm --quiet)
 echo "$dir/usr/bin"
