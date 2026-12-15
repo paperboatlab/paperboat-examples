@@ -1,6 +1,7 @@
-# Malachite keeps only hub.toml in Git; the rest of .malachite/ is per machine
+# Malachite keeps hub.toml and the views in Git; the rest of .malachite/ is per machine
 **/.malachite/*
 !**/.malachite/hub.toml
+!**/.malachite/views/
 *.tmp
 out/
 golden/build/
