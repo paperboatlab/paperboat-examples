@@ -14,7 +14,6 @@ julix/        standalone Julix folders: scripts and notebooks
 modelica/     standalone Modelica models, for Articula and omc
 malachite/    standalone Malachite hubs: Markdown notes
 hubs/         hubs that use every app (my-hub: the beginner tutorial)
-legacy/       the nine stations from before the curriculum, kept for reference; not tested
 golden.py     the golden harness; its manifest, example.toml, is in docs/golden.md
 tools/        helpers the checks run
 journeys/     user journeys against the release builds, run before each release is published
