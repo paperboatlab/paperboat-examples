@@ -2,7 +2,7 @@
 """The golden harness: run every example headless and compare its results with the golden files
 checked in beside it, within tolerances. Each example is a folder with an `example.toml`.
 
-    python3 golden.py                      # every example (legacy/ is not one)
+    python3 golden.py                      # every example
     python3 golden.py simplicial/09-…      # some of them: folders, or a group such as julix/
     python3 golden.py --update […]         # run and rewrite the golden files from the results
     python3 golden.py --list               # what there is
@@ -194,7 +194,7 @@ def find(args: list[str]) -> list[Path]:
             found.append(root)
         elif root.is_dir():
             found += [p.parent for p in root.rglob("example.toml")
-                      if not {"legacy", "build", "node_modules"} & set(p.relative_to(root).parts)]
+                      if not {"build", "node_modules"} & set(p.relative_to(root).parts)]
         else:
             sys.exit(f"not an example or a folder of them: {root}")
     return sorted(set(found))

@@ -1,7 +1,7 @@
 # Golden tests
 
 `golden.py` runs every example headless and compares its results with golden files checked in
-beside it, within tolerances. An example is any folder with an `example.toml`; `legacy/` holds none.
+beside it, within tolerances. An example is any folder with an `example.toml`.
 
 ```sh
 python3 golden.py                       # every example

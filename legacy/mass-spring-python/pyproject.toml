@@ -1,6 +1,0 @@
-[project]
-name = "paperboat-example-station"
-version = "0.0.1"
-description = "Reference station that speaks the Paperboat protocol, for UI work without the C++ engine"
-requires-python = ">=3.11"
-dependencies = ["paperboat"]  # the Python runtime: pip install ./python from the repo root

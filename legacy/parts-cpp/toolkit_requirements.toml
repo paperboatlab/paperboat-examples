@@ -1,5 +1,0 @@
-# This station imports the optional OpenCV toolkit. run_station.py asks once before
-# fetching any missing requirements, then configures and builds this station.
-[[toolkits]]
-name = "opencv"
-repo = "https://github.com/cyythanapong-netizen/paperboat-toolkit-opencv"
