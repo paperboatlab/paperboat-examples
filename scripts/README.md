@@ -16,4 +16,4 @@ What CI runs (`.github/workflows/golden.yml`), runnable locally with the same fl
 | `changed-test.sh` | `changed.sh`'s own test, in a throwaway repository, with a paste as macOS's | CI (`golden.yml`); after a change to `changed.sh` |
 
 A pull request runs a group only when its folder, `golden.py`, `scripts/`, `tools/` or golden.yml changed; dev and
-main run every group, and so does the nightly run. Journeys (`journeys/README.md`) run nightly, on demand and before each release.
+main run every group, and so does the nightly run.
