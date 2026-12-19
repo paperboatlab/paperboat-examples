@@ -1,3 +1,6 @@
+> [!NOTE]
+> Versions before 1.0.0 are pre-release software and may change.
+
 # Paperboat examples
 
 Examples for the [Paperboat](https://github.com/paperboatlab/paperboat) apps, grouped by app, each
