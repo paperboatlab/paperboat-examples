@@ -14,4 +14,4 @@ AGENTS.md
 .remember/
 # what the Julix examples write when run
 julix/*/out/
-julix/*/.julix/
+julix/*/.paperboat/julix/

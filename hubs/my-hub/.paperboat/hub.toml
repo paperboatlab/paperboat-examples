@@ -5,4 +5,4 @@ schema = 3
 author = "me"
 created = "2026-11-24T09:00:00Z"
 keep = "always"
-ignore = ".malachite/out/ out/ *.tmp"
+ignore = ".paperboat/out/ out/ *.tmp"
