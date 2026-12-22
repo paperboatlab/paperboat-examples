@@ -1,0 +1,88 @@
+{
+  "paperboat": 1,
+  "station": {
+    "name": "10-train-pantograph-cpp"
+  },
+  "flow": {
+    "nodes": [
+      {
+        "id": "played",
+        "type": "from_series",
+        "pos": [
+          0,
+          100
+        ],
+        "params": {
+          "file": "out/force.pbr",
+          "signal": "force"
+        }
+      },
+      {
+        "id": "pantograph-1",
+        "type": "pantograph",
+        "pos": [
+          260,
+          100
+        ]
+      },
+      {
+        "id": "log-contact",
+        "type": "to_series",
+        "pos": [
+          520,
+          40
+        ],
+        "params": {
+          "name": "contact",
+          "unit": "N",
+          "file": "out/replayed.pbr"
+        }
+      },
+      {
+        "id": "shown",
+        "type": "display",
+        "pos": [
+          520,
+          180
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": [
+          "played",
+          "y"
+        ],
+        "to": [
+          "pantograph-1",
+          "force"
+        ]
+      },
+      {
+        "from": [
+          "pantograph-1",
+          "contact"
+        ],
+        "to": [
+          "log-contact",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "pantograph-1",
+          "contact"
+        ],
+        "to": [
+          "shown",
+          "in"
+        ]
+      }
+    ]
+  },
+  "run": {
+    "duration": 5,
+    "dt": 0.016666666666666666,
+    "solver": "rk4"
+  }
+}
