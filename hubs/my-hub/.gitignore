@@ -1,7 +1,7 @@
-# Malachite keeps hub.toml and the views in Git; the rest of .malachite/ is per machine
-**/.malachite/*
-!**/.malachite/hub.toml
-!**/.malachite/views/
+# Paperboat keeps hub.toml and the views in Git; the rest of .paperboat/ is per machine
+**/.paperboat/*
+!**/.paperboat/hub.toml
+!**/.paperboat/views/
 *.tmp
 out/
 golden/build/
