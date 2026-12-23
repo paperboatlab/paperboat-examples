@@ -14,9 +14,9 @@
     "README.md": [],
     "balcony/balcony.md": ["start-here.md"],
     "journal/2026-11-28.md": ["start-here.md"],
-    "pedal/pedal.md": ["journal/2026-11-28.md", "start-here.md"],
+    "pedal/pedal.md": ["start-here.md", "journal/2026-11-28.md"],
     "start-here.md": ["README.md"],
-    "todo.md": ["balcony/balcony.md", "start-here.md"],
+    "todo.md": ["start-here.md", "balcony/balcony.md"],
     "uni/numerics-hw4/hw4.md": ["journal/2026-11-28.md", "start-here.md", "todo.md"],
     "uni/stats-hw2/hw2.md": ["journal/2026-11-28.md", "start-here.md", "todo.md"]
   },
