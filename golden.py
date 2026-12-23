@@ -19,7 +19,9 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
@@ -149,28 +151,41 @@ def dump(value, indent: str = "") -> str:
 
 # ── One check ────────────────────────────────────────────────────────────────────────────────
 
+@contextmanager
+def folder_of(example: Path, check: dict):
+    """The folder a check's commands run from: the example's, or with `copy = true` a copy of it (without build/)
+    outside this checkout, for a check that writes files: Simplicial keeps a checkout of the examples read-only."""
+    if not check.get("copy"):
+        yield example
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        yield Path(shutil.copytree(example, Path(tmp) / example.name, ignore=shutil.ignore_patterns("build")))
+
+
 def run_check(example: Path, check: dict, update: bool) -> list[str]:
     for tool in check.get("requires", []):
         if not shutil.which(tool):
             raise Skip(f"needs {tool}")
-    cwd = example / check.get("dir", ".")
-    timeout = check.get("timeout", 600)
-    for step in check.get("build", []):
-        run(fill(step, cwd), cwd, timeout)
-    proc = run(fill(check["run"], cwd), cwd, timeout)
+    with folder_of(example, check) as folder:
+        cwd = folder / check.get("dir", ".")
+        timeout = check.get("timeout", 600)
+        for step in check.get("build", []):
+            run(fill(step, cwd), cwd, timeout)
+        proc = run(fill(check["run"], cwd), cwd, timeout)
 
-    kind = check["output"]
-    names = check.get("vars", [])
-    if kind == "exit":
-        return []
-    if kind == "simplicial":
-        got = read_simplicial(proc.stdout)
-    elif kind == "csv":
-        got = read_table(cwd / check["file"], names)
-    elif kind in ("json", "toml"):  # a file the run writes, else what it prints
-        got = read_data((cwd / check["file"]).read_text() if "file" in check else proc.stdout, kind == "toml", names)
-    else:
-        raise RuntimeError(f"unknown output {kind!r} (simplicial, csv, json, toml, exit)")
+        kind = check["output"]
+        names = check.get("vars", [])
+        if kind == "exit":
+            return []
+        if kind == "simplicial":
+            got = read_simplicial(proc.stdout)
+        elif kind == "csv":
+            got = read_table(cwd / check["file"], names)
+        elif kind in ("json", "toml"):  # a file the run writes, else what it prints
+            text = (cwd / check["file"]).read_text() if "file" in check else proc.stdout
+            got = read_data(text, kind == "toml", names)
+        else:
+            raise RuntimeError(f"unknown output {kind!r} (simplicial, csv, json, toml, exit)")
 
     golden = example / check["golden"]
     if update:

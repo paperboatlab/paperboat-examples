@@ -1,0 +1,8 @@
+{
+  "$comment": "What flows/replay.psf must produce after flows/record.psf recorded the force: the recorded contact force.",
+  "status": "done",
+  "signals": {
+    "shown": [73.529287, 1e-06]
+  },
+  "logs": ["pantograph-1: contact = "]
+}
