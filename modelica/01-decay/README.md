@@ -18,4 +18,4 @@ The folder is the workspace: open `Decay` from **Files** and press **Simulate** 
 python3 golden.py modelica/01-decay   # from the repository root: omc simulate.mos, then compare with golden.json
 ```
 
-It checks `x` against `exp(-t/tau)`, to 1e-4 at the experiment's output times (`example.toml`, [golden tests](../../docs/golden.md)).
+It checks `x` against `exp(-t/tau)`, to 1e-4 at the few times `simulate.mos` asks for (`example.toml`, [golden tests](../../docs/golden.md)).

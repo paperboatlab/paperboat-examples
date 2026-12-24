@@ -9,6 +9,6 @@ equation
   vin = sin(2 * pi * f * time);
   R * C * der(vout) = vin - vout;
   annotation(
-    experiment(StopTime = 0.003, Interval = 0.0002),
+    experiment(StopTime = 0.003, Interval = 6e-6),
     Documentation(info = "<html><p>Cut-off 1/(2&pi;RC) &asymp; 723 Hz: the 1 kHz tone comes out at about 0.59 of its swing.</p></html>"));
 end ToneFilter;

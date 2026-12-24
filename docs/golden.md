@@ -73,8 +73,9 @@ that moved it.
   Julia's standard library).
 - **modelica:** Articula has no headless simulate yet (articula#45), so a check runs the folder's
   `simulate.mos` with `omc` (`requires = ["omc"]`): it `cd`s to `build/`, loads the model and
-  `simulate(Model, outputFormat = "csv")`s it with the model's own `experiment` (its `Interval` sets
-  the times the golden file holds), and exits 1 when no `<Model>_res.csv` comes out. Where `omc` is
+  `simulate(Model, numberOfIntervals = N, outputFormat = "csv")`s it with the model's own `experiment`
+  but for the number of points: `N` sets the few times the golden file holds, while the model's `Interval`
+  gives about 500, for the plots. It exits 1 when no `<Model>_res.csv` comes out. Where `omc` is
   only in a container, put a shim named `omc` on PATH, as CI does (`.github/workflows/golden.yml`),
   with a folder of your own (made first) as omc's `HOME`, so the libraries stay installed between runs:
   `exec podman run --rm -v "$PWD:$PWD:Z" -v "$HOME/.cache/omc-home:/omc:Z" -w "$PWD" --tmpfs /tmp -e HOME=/omc docker.io/openmodelica/openmodelica:v1.27.1-minimal omc "$@"`.

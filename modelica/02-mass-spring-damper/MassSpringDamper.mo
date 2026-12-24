@@ -8,6 +8,6 @@ equation
   der(x) = v;
   m * der(v) = -k * x - d * v;
   annotation(
-    experiment(StopTime = 10, Interval = 0.5),
+    experiment(StopTime = 10, Interval = 0.02),
     Documentation(info = "<html><p>Second order as two first-order equations: an underdamped oscillation.</p></html>"));
 end MassSpringDamper;

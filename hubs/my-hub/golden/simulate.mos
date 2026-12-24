@@ -1,6 +1,6 @@
 // The model check (../example.toml): Articula has no headless simulate yet (articula#45). Run from the hub
-// with `omc golden/simulate.mos`; writes golden/build/ToneFilter_res.csv at the model's own experiment.
+// with `omc golden/simulate.mos`; writes golden/build/ToneFilter_res.csv at tone-filter.json's times.
 mkdir("golden/build"); cd("golden/build"); deleteFile("ToneFilter_res.csv");
 if not loadFile("../../pedal/ToneFilter.mo") then print(getErrorString()); exit(1); end if;
-simulate(ToneFilter, outputFormat = "csv");
+simulate(ToneFilter, numberOfIntervals = 15, outputFormat = "csv");  // the model's own Interval is finer, for the plots
 if not regularFileExists("ToneFilter_res.csv") then print(getErrorString()); exit(1); end if;

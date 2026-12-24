@@ -41,7 +41,7 @@ run = ["python3", "summary.py", "--json"]
 output = "json"
 golden = "golden/survey.json"
 
-# Articula: the tone filter simulated with omc, at its experiment's times (no Modelica library)
+# Articula: the tone filter simulated with omc, at the times golden/simulate.mos asks for (no Modelica library)
 [[check]]
 name = "tone-filter"
 requires = ["omc"]

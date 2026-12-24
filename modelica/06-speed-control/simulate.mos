@@ -4,5 +4,5 @@ mkdir("build"); cd("build"); deleteFile("SpeedControl_res.csv");
 if not installPackage(Modelica, "4.1.0", exactMatch = true) then print(getErrorString()); exit(1); end if;
 if not loadModel(Modelica, {"4.1.0"}) then print(getErrorString()); exit(1); end if;
 if not loadFile("../SpeedControl.mo") then print(getErrorString()); exit(1); end if;
-simulate(SpeedControl, outputFormat = "csv");
+simulate(SpeedControl, numberOfIntervals = 20, outputFormat = "csv");  // golden.json's times: the model's own Interval is finer, for the plots
 if not regularFileExists("SpeedControl_res.csv") then print(getErrorString()); exit(1); end if;

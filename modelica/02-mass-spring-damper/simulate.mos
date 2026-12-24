@@ -2,5 +2,5 @@
 // omc writes build/MassSpringDamper_res.csv; run it with `omc simulate.mos` from this folder.
 mkdir("build"); cd("build"); deleteFile("MassSpringDamper_res.csv");
 if not loadFile("../MassSpringDamper.mo") then print(getErrorString()); exit(1); end if;
-simulate(MassSpringDamper, outputFormat = "csv");
+simulate(MassSpringDamper, numberOfIntervals = 20, outputFormat = "csv");  // golden.json's times: the model's own Interval is finer, for the plots
 if not regularFileExists("MassSpringDamper_res.csv") then print(getErrorString()); exit(1); end if;

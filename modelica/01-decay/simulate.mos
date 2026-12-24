@@ -2,5 +2,5 @@
 // omc writes build/Decay_res.csv; run it with `omc simulate.mos` from this folder.
 mkdir("build"); cd("build"); deleteFile("Decay_res.csv");
 if not loadFile("../Decay.mo") then print(getErrorString()); exit(1); end if;
-simulate(Decay, outputFormat = "csv");
+simulate(Decay, numberOfIntervals = 10, outputFormat = "csv");  // golden.json's times: the model's own Interval is finer, for the plots
 if not regularFileExists("Decay_res.csv") then print(getErrorString()); exit(1); end if;
