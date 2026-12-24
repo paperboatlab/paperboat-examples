@@ -7,7 +7,7 @@
 ## Open
 
 ```sh
-paperboat package add omc Modelica@4.1.0 --project modelica/05-double-pendulum   # once: the MSL it uses
+paperboat package add omc Modelica@4.1.0   # once: the MSL it uses
 paperboat app open articula modelica/05-double-pendulum
 ```
 
