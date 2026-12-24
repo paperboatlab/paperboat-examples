@@ -19,4 +19,4 @@ The folder is the workspace: open `DoublePendulum` from **Files** and press **Si
 python3 golden.py modelica/05-double-pendulum   # from the repository root: omc simulate.mos, then compare with golden.json
 ```
 
-It checks both joint angles, to 1e-3 rad (the motion is chaotic, so the run is short) at the experiment's output times (`example.toml`, [golden tests](../../docs/golden.md)).
+It checks both joint angles, to 1e-3 rad (the motion is chaotic, so the run is short) at the few times `simulate.mos` asks for (`example.toml`, [golden tests](../../docs/golden.md)).

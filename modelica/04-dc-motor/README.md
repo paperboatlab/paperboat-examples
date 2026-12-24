@@ -19,4 +19,4 @@ The folder is the workspace: open `DCMotor` from **Files** and press **Simulate*
 python3 golden.py modelica/04-dc-motor   # from the repository root: omc simulate.mos, then compare with golden.json
 ```
 
-It checks the armature current and the load's speed at the experiment's output times (`example.toml`, [golden tests](../../docs/golden.md)).
+It checks the armature current and the load's speed at the few times `simulate.mos` asks for (`example.toml`, [golden tests](../../docs/golden.md)).

@@ -11,7 +11,7 @@ equation
   connect(pump.port_b, tank.port);
 
   annotation(
-    experiment(StopTime = 2000, Interval = 200),
+    experiment(StopTime = 2000, Interval = 4),
     Icon(graphics = {
       Rectangle(extent = {{-100, -70}, {100, 70}}, lineColor = {0, 0, 0}, fillColor = {242, 242, 239}, fillPattern = FillPattern.Solid),
       Text(extent = {{-90, 30}, {90, -30}}, lineColor = {0, 0, 0}, textString = "Loop")}),

@@ -36,6 +36,6 @@ equation
   connect(load.flange_b, speed.flange) annotation(Line(points = {{100, 0}, {110, 0}, {110, -20}, {90, -20}, {90, -30}}));
   annotation(
     uses(Modelica(version = "4.1.0")),
-    experiment(StopTime = 2, Interval = 0.1),
+    experiment(StopTime = 2, Interval = 0.004),
     Documentation(info = "<html><p>Electrical and rotational MSL parts in one model: the armature circuit's EMF turns the rotor; the shaft's spring-damper carries it to the load. The DC drive of Articula's station export, standalone.</p></html>"));
 end DCMotor;

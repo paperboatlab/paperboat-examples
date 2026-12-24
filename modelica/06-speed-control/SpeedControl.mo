@@ -24,6 +24,6 @@ equation
   connect(speed.w, pi.u_m) annotation(Line(points = {{40, -51}, {40, -70}, {-40, -70}, {-40, -12}}, color = {0, 0, 127}));
   annotation(
     uses(Modelica(version = "4.1.0")),
-    experiment(StopTime = 5, Interval = 0.25),
+    experiment(StopTime = 5, Interval = 0.01),
     Documentation(info = "<html><p>A feedback loop from MSL blocks: the set point steps at 0.5 s, the PI's torque saturates at 5 N.m while the shaft spins up, then settles at the set point (anti-windup).</p></html>"));
 end SpeedControl;

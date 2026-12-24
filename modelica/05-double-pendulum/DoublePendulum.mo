@@ -26,6 +26,6 @@ equation
     Line(points = {{-80, 0}, {-60, 0}}, color = {95, 95, 95}, thickness = 0.5));
   annotation(
     uses(Modelica(version = "4.1.0")),
-    experiment(StopTime = 3, Interval = 0.25),
+    experiment(StopTime = 3, Interval = 0.006),
     Documentation(info = "<html><p>MultiBody: the World, two joints and two bodies, with a damper on the upper joint. Articula draws the bodies in 3D.</p></html>"));
 end DoublePendulum;

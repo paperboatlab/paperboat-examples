@@ -19,4 +19,4 @@ The folder is the workspace: open `SpeedControl` from **Files** and press **Simu
 python3 golden.py modelica/06-speed-control   # from the repository root: omc simulate.mos, then compare with golden.json
 ```
 
-It checks the shaft's speed and the controller's torque at the experiment's output times (`example.toml`, [golden tests](../../docs/golden.md)).
+It checks the shaft's speed and the controller's torque at the few times `simulate.mos` asks for (`example.toml`, [golden tests](../../docs/golden.md)).

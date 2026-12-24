@@ -18,4 +18,4 @@ The folder is the workspace: open `Basics` › `Loop` from **Files** and press *
 python3 golden.py modelica/03-tank-loop   # from the repository root: omc simulate.mos, then compare with golden.json
 ```
 
-It checks the tank's level and inflow at the experiment's output times (`example.toml`, [golden tests](../../docs/golden.md)).
+It checks the tank's level and inflow at the few times `simulate.mos` asks for (`example.toml`, [golden tests](../../docs/golden.md)).

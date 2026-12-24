@@ -12,5 +12,5 @@ equation
   gain.u = T;
   p = Saturation(T);
 
-  annotation(experiment(StopTime = 10, Interval = 1), Documentation(info = "<html><p>A model that instantiates a block and calls a function.</p></html>"));
+  annotation(experiment(StopTime = 10, Interval = 0.02), Documentation(info = "<html><p>A model that instantiates a block and calls a function.</p></html>"));
 end Control;

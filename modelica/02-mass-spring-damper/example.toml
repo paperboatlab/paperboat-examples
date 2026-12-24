@@ -1,5 +1,5 @@
 # The golden harness's manifest (docs/golden.md): simulate with omc (Articula has no headless
-# simulate yet) and compare the chosen variables at the experiment's output times.
+# simulate yet) and compare the chosen variables at the times simulate.mos asks for.
 kind = "modelica"
 app = "articula"
 name = "02 Mass-spring-damper"

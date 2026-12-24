@@ -2,5 +2,5 @@
 // omc writes build/Basics.Loop_res.csv; run it with `omc simulate.mos` from this folder.
 mkdir("build"); cd("build"); deleteFile("Basics.Loop_res.csv");
 if not loadFile("../Basics/package.mo") then print(getErrorString()); exit(1); end if;
-simulate(Basics.Loop, outputFormat = "csv");
+simulate(Basics.Loop, numberOfIntervals = 10, outputFormat = "csv");  // golden.json's times: the model's own Interval is finer, for the plots
 if not regularFileExists("Basics.Loop_res.csv") then print(getErrorString()); exit(1); end if;
