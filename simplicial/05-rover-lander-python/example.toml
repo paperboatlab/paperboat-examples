@@ -5,7 +5,7 @@
 kind = "simplicial"
 app = "simplicial"
 name = "05 Rover Lander"
-description = "Custom HTML5 web station: manual pilot vs autonomous lunar landing"
+description = "Manual pilot vs autonomous lunar landing"
 
 [[check]]
 name = "starter"

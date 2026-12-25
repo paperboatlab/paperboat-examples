@@ -12,7 +12,7 @@ Modelica reference. They are probes for the framework, not products. Back to the
 | 02 | `02-cart-pole-cpp/` | 51302 | C++ | Station object in code: PID balances a cart-pole; Variables formulas |
 | 03 | `03-low-poly-island-python/` | 51303 | Python | Evaluated once: procedural terrain, list/array wires, block commenting |
 | 04 | `04-cocktail-barista-python/` | 51304 | Python | Step flow: Excel menu, Board Choice, visual groups, subsystem, E-stop key |
-| 05 | `05-rover-lander-python/` | 51305 | Python | Custom HTML5 web station: manual pilot vs autonomous lunar landing |
+| 05 | `05-rover-lander-python/` | 51305 | Python | Manual pilot vs autonomous lunar landing |
 | 06 | `06-robot-pick-place-python/` | 51306 | Python | ABB-style palletizer: analytical IK, quintic trajectories, fork pick-and-place |
 | 07 | `07-airfoil-cfd-python/` | 51307 | Python | Lattice-Boltzmann wind tunnel: velocity field, streamlines, lift/drag |
 | 08 | `08-air-hockey-tracker-cpp/` | 51308 | C++ | Optional OpenCV toolkit: image wires, HSV→centroid pipeline, air-hockey tracking |
