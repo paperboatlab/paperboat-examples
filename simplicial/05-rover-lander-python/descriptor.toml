@@ -28,7 +28,6 @@ step = 0.5
 group = "Guidance"
 note = "Lateral landing target; the pad and LZ-1 beacon move with it"
 tunable = true
-dock = true
 
 [[variables]]
 name = "landing_floor"

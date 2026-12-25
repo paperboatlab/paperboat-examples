@@ -28,7 +28,6 @@ step = 0.5
 group = "Thermostat"
 note = "Target indoor comfort temperature"
 tunable = true
-dock = true
 
 [[variables]]
 name = "open_window"
@@ -36,7 +35,6 @@ value = false
 group = "Room Environment"
 note = "Open living room window to let freezing outdoor air rush in"
 tunable = true
-dock = true
 
 # The station: the living room, its window bound to the `open_window` variable
 [station]
