@@ -2,13 +2,16 @@ within Basics;
 model Loop
   "A source, a pump and a tank, wired through the connector."
 
-  Source source;
-  Pump pump(medium = Medium());
-  Tank tank;
+  Source source annotation(
+    Placement(transformation(origin = {-50, 0}, extent = {{-10, -10}, {10, 10}})));
+  Pump pump(medium = Medium()) annotation(
+    Placement(transformation(origin = {0, 0}, extent = {{-10, -10}, {10, 10}})));
+  Tank tank annotation(
+    Placement(transformation(origin = {50, 0}, extent = {{-10, -10}, {10, 10}})));
 
 equation
-  connect(source.port, pump.port_a);
-  connect(pump.port_b, tank.port);
+  connect(source.port, pump.port_a) annotation(Line(points = {{-40, 0}, {-10, 0}}));
+  connect(pump.port_b, tank.port) annotation(Line(points = {{10, 0}, {40, 0}}));
 
   annotation(
     experiment(StopTime = 2000, Interval = 4),
