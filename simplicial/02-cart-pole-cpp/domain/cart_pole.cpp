@@ -80,7 +80,7 @@ class CartPole final : public paperboat::Model {
          .pos = {x_ + l / 2 * sin, kPivotY + l / 2 * cos, z},
          .size = {0.03, l, 0.03},
          .rot = {0, 0, -theta_},
-         .color = "#0f172a"},
+         .color = "#64748b"},
         // Polished brass bob
         {.id = id + "/bob", .shape = "sphere", .pos = {x_ + l * sin, kPivotY + l * cos, z}, .size = {0.08, 0, 0}, .rot = {}, .color = "#eab308"},
     };
