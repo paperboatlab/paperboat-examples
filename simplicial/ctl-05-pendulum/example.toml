@@ -1,0 +1,24 @@
+# The golden harness's manifest (docs/golden.md): each flow headless on the station as it is packed (pendulum.pst: its
+# module, run by Paperboat's station host), compared with its golden file.
+kind = "simplicial"
+app = "simplicial"
+name = "Control 05 Pendulum on a Cart"
+description = "A pendulum held upright: designed in Julia from the station's own model, run in Simplicial, then with a Kalman filter"
+
+[[check]]
+name = "1-state-feedback"
+requires = ["unzip", "paperboat-station"]
+build = [["unzip", "-oq", "pendulum.pst", "-d", "build"]]
+run = ["paperboat-station", "--module", "build/station.wasm", "--descriptor", "build/descriptor.toml", "--run", "--psf", "1-state-feedback.psf"]
+timeout = 120
+output = "simplicial"
+golden = "1-state-feedback.expected.json"
+
+[[check]]
+name = "2-kalman-filter"
+requires = ["unzip", "paperboat-station"]
+build = [["unzip", "-oq", "pendulum.pst", "-d", "build"]]
+run = ["paperboat-station", "--module", "build/station.wasm", "--descriptor", "build/descriptor.toml", "--run", "--psf", "2-kalman-filter.psf"]
+timeout = 120
+output = "simplicial"
+golden = "2-kalman-filter.expected.json"

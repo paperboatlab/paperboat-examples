@@ -1,0 +1,30 @@
+# The golden harness's manifest (docs/golden.md): each flow headless on Simplicial's scratchpad, built from a simplicial
+# checkout with the control toolkit in it (as for hubs/my-hub), compared with its golden file.
+kind = "simplicial"
+app = "simplicial"
+name = "Control 04 Heater with a Dead Time"
+description = "A heater whose sensor is far down the pipe: a PI alone, then with a Smith predictor"
+
+[[check]]
+name = "1-pi"
+requires = ["cmake"]
+build = [
+  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+]
+run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "1-pi.psf"]
+timeout = 2400   # seconds per command: the first build compiles the engine
+output = "simplicial"
+golden = "1-pi.expected.json"
+
+[[check]]
+name = "2-smith-predictor"
+requires = ["cmake"]
+build = [
+  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+]
+run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "2-smith-predictor.psf"]
+timeout = 2400   # seconds per command: the first build compiles the engine
+output = "simplicial"
+golden = "2-smith-predictor.expected.json"
