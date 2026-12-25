@@ -12,6 +12,9 @@ from domain.kinematics import BIN_A, BIN_B, HOME, LINK1, LINK2, BASE_HEIGHT, for
 from domain.stl import load as load_stl
 
 
+PART = 0.16  # a workpiece's edge, in metres
+GRIP = 0.05 + PART / 2  # from the wrist to the middle of a held part: half the fork's plate, then half the part
+
 _CAD = Path(__file__).resolve().parent.parent / "data" / "cad"
 
 
@@ -89,11 +92,25 @@ class RobotCell:
     def tcp(self) -> tuple[float, float, float]:
         return forward(tuple(self.q))
 
+    def _tool(self) -> tuple[float, float, float]:
+        """The way the last link points: nearly straight down where the arm picks and places."""
+        yaw, pitch = self.q[0], self.q[1] + self.q[2]
+        return math.sin(pitch) * math.sin(yaw), math.cos(pitch), math.sin(pitch) * math.cos(yaw)
+
+    def held_point(self) -> tuple[float, float, float]:
+        """The middle of a part that hangs from the fork's plate."""
+        return tuple(at + GRIP * way for at, way in zip(self.tcp(), self._tool()))
+
     def current_part(self) -> Part:
         return self.parts[min(self.current, len(self.parts) - 1)]
 
     def bin_point(self, part: Part) -> tuple[float, float, float]:
         return BIN_A if part.bin == "A" else BIN_B
+
+    @staticmethod
+    def _above(point: tuple[float, float, float]) -> tuple[float, float, float]:
+        """Where the tool stands to hold a part at `point`."""
+        return point[0], point[1] + GRIP, point[2]
 
     def start_move(self, target: str, lift: float) -> None:
         self.move_start = self.tcp()
@@ -101,9 +118,9 @@ class RobotCell:
         if target == "home":
             self.move_end = HOME
         elif target == "pick":
-            self.move_end = self.current_part().position
+            self.move_end = self._above(self.current_part().position)
         elif target == "bin":
-            self.move_end = self.bin_point(self.current_part())
+            self.move_end = self._above(self.bin_point(self.current_part()))
         else:
             raise ValueError(f"unknown trajectory target {target!r}")
         self.moving = True
@@ -127,9 +144,10 @@ class RobotCell:
         part = self.current_part()
         if part.state != "conveyor":
             return False
-        if math.dist(self.tcp(), part.position) > 0.18:
+        if math.dist(self.held_point(), part.position) > 0.18:
             return False
         part.state = "held"
+        part.position = self.held_point()
         self.held = part
         self.gripper = 1.0
         self.picked += 1
@@ -158,7 +176,7 @@ class RobotCell:
             self.dq = [(a - b) / dt for a, b in zip(self.q, self.q_prev)]
         self.q_prev = list(self.q)
         if self.held is not None:
-            self.held.position = self.tcp()
+            self.held.position = self.held_point()
 
     def read(self) -> dict:
         """What the Console shows when a run is done."""
@@ -203,6 +221,9 @@ class RobotCell:
         return [{**e, "id": f"{id}/{e['id']}"} for e in self.scene()]
 
     def scene(self) -> list[dict]:
+        shoulder, elbow, wrist = self._joint_points()
+        arm1_rot = self._arm_rot(self.q[1])
+        arm2_rot = self._arm_rot(self.q[1] + self.q[2])
         parts = []
         for part in self.parts:
             if part.state == "placed":
@@ -215,7 +236,8 @@ class RobotCell:
                 "id": f"part-{part.index}",
                 "shape": "box",
                 "pos": [round(v, 4) for v in part.position],
-                "size": [0.16, 0.16, 0.16],
+                "rot": [round(v, 5) for v in arm2_rot] if part.state == "held" else [0.0, 0.0, 0.0],
+                "size": [PART, PART, PART],
                 "color": color,
             })
         # The palletizer's CAD parts are binary STLs in data/cad (see data/generate_cad.py):
@@ -228,9 +250,6 @@ class RobotCell:
         for row, z in enumerate((-0.78, -0.46, -0.14, 0.18)):
             crates.append({"id": f"crate-b-{row}", "shape": "box", "pos": [1.30, 0.13 + row * 0.2, z + 1.3],
                            "size": [0.26, 0.18, 0.26], "color": "#d6d3d1" if row % 2 == 0 else "#a8a29e"})
-        shoulder, elbow, wrist = self._joint_points()
-        arm1_rot = self._arm_rot(self.q[1])
-        arm2_rot = self._arm_rot(self.q[1] + self.q[2])
         return [
             {"id": "floor", "shape": "box", "pos": [0, -0.06, 0], "size": [6.4, 0.12, 4.8], "color": "#1f2429"},
             self._cad("base", "#3f3f46", (0.0, 0.0, 0.0)),
