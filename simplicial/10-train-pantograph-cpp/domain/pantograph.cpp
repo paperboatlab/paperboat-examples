@@ -88,10 +88,10 @@ class Pantograph final : public paperboat::Model {
         line(p + "lower-arm", {0, kRoofY + 0.28, z_depth}, {0.35, 4.55, z_depth}, "#f59e0b"),
         line(p + "upper-arm", {0.35, 4.55, z_depth}, {0.02, z_, z_depth}, "#fbbf24"),
         line(p + "tie-rod", {0.0, kRoofY + 0.3, z_depth}, {0.15, 4.35, z_depth}, "#a16207"),
-        sphere(p + "base-joint", {0, kRoofY + 0.28, z_depth}, 0.08, "#111827"),
-        sphere(p + "knee", {0.35, 4.55, z_depth}, 0.06, "#111827"),
+        sphere(p + "base-joint", {0, kRoofY + 0.28, z_depth}, 0.08, "#64748b"),
+        sphere(p + "knee", {0.35, 4.55, z_depth}, 0.06, "#64748b"),
         // Carbon contact strip.
-        box(p + "strip", {0.02, z_, z_depth}, {0.5, 0.05, 1.55}, "#0f172a"),
+        box(p + "strip", {0.02, z_, z_depth}, {0.5, 0.05, 1.55}, "#64748b"),
         // Catenary mast and droppers, drawn relative to the moving train.
         box(p + "mast", {3.6, (kRoofY + 5.5) / 2, z_depth - 0.6}, {0.12, 5.5 - kRoofY, 0.12}, "#64748b"),
     };
