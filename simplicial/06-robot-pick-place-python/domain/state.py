@@ -4,21 +4,9 @@ The cell is a station object: the engine makes one per run and steps it after ea
 Flow; the blocks reach it through `current()`.
 """
 
-import functools
 import math
-from pathlib import Path
 
 from domain.kinematics import BIN_A, BIN_B, HOME, LINK1, LINK2, BASE_HEIGHT, forward, inverse, quintic, shortest_delta
-from domain.stl import load as load_stl
-
-
-_CAD = Path(__file__).resolve().parent.parent / "data" / "cad"
-
-
-@functools.cache
-def _mesh(name: str) -> tuple[list[float], list[int]]:
-    """A CAD part's mesh, read once: every frame sends the same lists."""
-    return load_stl(_CAD / f"{name}.stl")
 
 
 def _quat_from_to(a, b):
@@ -182,16 +170,14 @@ class RobotCell:
         return shoulder, elbow, wrist
 
     def _cad(self, name: str, color: str, pos, rot=None) -> dict:
-        """One CAD part as a Station mesh entity, in metres and radians."""
-        vertices, indices = _mesh(name)
+        """One CAD part, drawn from its file in the station's folder, in metres and radians."""
         return {
             "id": name,
             "shape": "mesh",
             "pos": [round(v, 5) for v in pos],
             "rot": [round(v, 5) for v in (rot or (0.0, 0.0, 0.0))],
             "color": color,
-            "vertices": vertices,
-            "indices": indices,
+            "src": f"data/cad/{name}.stl",
         }
 
     def _arm_rot(self, pitch: float) -> list[float]:
@@ -219,8 +205,7 @@ class RobotCell:
                 "color": color,
             })
         # The palletizer's CAD parts are binary STLs in data/cad (see data/generate_cad.py):
-        # a cast base, a rotating turret, two arm links and a fork. They are loaded once and
-        # sent as Station mesh entities.
+        # a cast base, a rotating turret, two arm links and a fork. The page reads each file once.
         crates = []
         for row, z in enumerate((-0.78, -0.46, -0.14, 0.18)):
             crates.append({"id": f"crate-a-{row}", "shape": "box", "pos": [1.30, 0.13 + row * 0.2, z],
