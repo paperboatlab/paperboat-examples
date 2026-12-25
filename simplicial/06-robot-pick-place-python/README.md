@@ -13,8 +13,8 @@
 
 An ABB IRB 460-style palletizer (a cast pedestal, turret, two-link arm and wide fork)
 sorts three workpieces from an infeed conveyor onto two pallets. Links are 1.6 m and 1.2 m
-on a 1.05 m pedestal. The moving parts are loaded from binary STL files in `data/cad/` and
-sent as Station **mesh** entities; `data/generate_cad.py` rebuilds them from parametric
+on a 1.05 m pedestal. The base and the moving parts are Station **mesh** entities drawn from the
+binary STL files in `data/cad/`; `data/generate_cad.py` rebuilds them from parametric
 primitives. This is an ABB-style CAD stand-in: the official ABB STEP model is available
 from TraceParts/ABB Library behind a sign-in, and Paperboat does not parse STEP itself.
 
@@ -47,7 +47,7 @@ paperboat run 06
    placed count reaches 3.
 4. **Station** — the CAD base, turret, orange arm links, wide fork, conveyor, two pallet
    stacks and the workpieces. The arms and fork are mesh entities; only their pose is
-   patched each frame, not their vertices.
+   sent each frame, not their triangles.
 5. **Console** — `Picked part N` / `Placed part N in BIN A|B` audit lines.
 
 ---
@@ -63,7 +63,6 @@ paperboat run 06
 │   ├── __init__.py
 │   ├── kinematics.py     # forward, analytical inverse, quintic, angle wrap
 │   ├── state.py          # RobotCell, the cell (a station object): joints, parts, pallets, CAD scene
-│   ├── stl.py            # binary/ASCII STL reader for the CAD parts
 │   └── blocks.py         # ArmProbe, InverseKinematics, Trajectory, Grip, CellStatus
 ├── data/
 │   ├── generate_cad.py   # rebuilds the palletizer STL parts
@@ -80,8 +79,9 @@ blocks reach it through `state.current()`. `Trajectory` is a step (`"base": "ste
 captures the start TCP and target, each `tick()` advances its progress by `ctx["dt"] / seconds`,
 evaluates the quintic, raises the Cartesian path and calls the analytical IK, and returns
 `"next"` at the end. The 3D geometry is assembled in `RobotCell.entities(id, z)`: the static
-base/turret and moving arm/fork are `shape = "mesh"` entities carrying `vertices` and
-`indices`. The IK, quintic paths and fork state machine are the substantive part.
+base/turret and moving arm/fork are `shape = "mesh"` entities whose `src` names a file in the
+station's folder, which the page reads once. The IK, quintic paths and fork state machine are
+the substantive part.
 
 ---
 

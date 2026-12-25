@@ -4,8 +4,8 @@
 # workpiece, vacuum on, S-curve to the sorting bin, vacuum off), then Stop. Each S-curve
 # asks the arm's analytical IK for the joint angles at every clock step. Story frames keep
 # the approach, grip, transfer and release phases readable on the canvas.
-# The arm is a primitive stand-in for an ABB IRB 460 palletizer (a CAD mesh import is
-# not part of the Station API yet); the IK, quintic paths and fork logic are the tutorial.
+# The arm is a stand-in for an ABB IRB 460 palletizer, drawn from the STL files in data/cad;
+# the IK, quintic paths and fork logic are the tutorial.
 domain = "robot-cell"
 
 import = ["base", "board", "math", "signal", "step", "string"]
