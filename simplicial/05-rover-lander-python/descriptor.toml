@@ -1,9 +1,8 @@
-# 05-rover-lander-python: Lunar Soft Touchdown & Custom Web Station
+# 05-rover-lander-python: Lunar Soft Touchdown
 #
 # The Flow page is the guidance computer. Lander Telemetry feeds the GNC Autopilot, which
 # follows a descent-speed profile and steers to LZ-1. The board switch (or the P key)
-# hands control to the pilot: W fires the main engine, A/D pulse the RCS. The Station page
-# is a custom HTML5 CRT cockpit, not the built-in 3D scene.
+# hands control to the pilot: W fires the main engine, A/D pulse the RCS.
 domain = "lander"
 
 import = ["base", "board", "math", "signal", "step", "string"]
@@ -28,7 +27,6 @@ step = 0.5
 group = "Guidance"
 note = "Lateral landing target; the pad and LZ-1 beacon move with it"
 tunable = true
-dock = true
 
 [[variables]]
 name = "landing_floor"
@@ -41,8 +39,6 @@ group = "Guidance"
 note = "Slowest target descent speed above the pad"
 
 [station]
-view = "web"
-page = "station/index.html"
 objects = [{ id = "lander", type = "lander", props = { landing_x = { var = "landing_x" } } }]
 
 [graph]

@@ -4,8 +4,7 @@
 > **Domain**: Spacecraft Arcade Simulation  
 > **Language**: Python  
 > **Port**: 51305  
-> **UI Cockpit**: Custom Web Station  
-> **Core Concepts**: `[station] view = "web"` custom HTML5/Canvas cockpit, human keyboard play vs an autonomous GNC autopilot on the Flow page.
+> **Core Concepts**: a station object with its own flight model, human keyboard play vs an autonomous GNC autopilot on the Flow page.
 
 ---
 
@@ -27,15 +26,9 @@ The autopilot follows a descent-speed profile (`0.32·√y + 0.30`), steers the 
 drift to the pad, and cuts the engine in the final flare. A board **Switch** (or **P**)
 hands control to the pilot; **W** fires the main engine and **A/D** pulse the RCS.
 
-The Station page is the station's own CRT cockpit (`[station] view = "web"`): a phosphor
-radar grid, terrain profile, altitude and velocity tapes, propellant gauge, thruster plume
-and on-screen W/A/D buttons. The page only draws and forwards keys; the station is
-authoritative. The cockpit fills the viewport, the W/A/D controls sit above Paperboat's
-floating run dock, and the **⛶** button opens it fullscreen when the Station pane is small.
-
 ---
 
-## 2. Cockpit exploration
+## 2. Flying it
 
 ```sh
 paperboat run 05
@@ -44,15 +37,14 @@ paperboat run 05
 
 1. **Watch the autopilot** land: the flame grows and shrinks as the GNC law follows the
    profile, and the Console reports `Touchdown at LZ-1`.
-2. **Fly it manually**: flip the autopilot switch on the Board (or press **P**), click the
-   cockpit to focus it, then hold **W / A / D**. The switch is a `board/switch` monitor
-   with a keyboard binding.
-3. **Move the landing pad** — the floating run dock has a **landing_x** slider. The GNC law
+2. **Fly it manually**: flip the autopilot switch on the Board (or press **P**), then hold
+   **W / A / D**. The switch is a `board/switch` monitor with a keyboard binding.
+3. **Move the landing pad** — change **landing_x** in the Variables sheet (`Alt+V`). The GNC law
    steers to it live; LZ-1 and its beacon (the lander's `landing_x` property) move with the next
-   run. `descent_rate` and `landing_floor` in the Variables sheet
-   (`Alt+V`) change the descent profile; a slower approach costs more propellant.
+   run. `descent_rate` and `landing_floor` there change the descent profile; a slower approach
+   costs more propellant.
 4. **Board** — altitude, vertical speed, fuel and target readouts plus a three-channel Scope.
-5. **Station** — the custom cockpit page, served from `station/` on the station's port.
+5. **Station** — the lander and the pad.
 
 ---
 
@@ -61,25 +53,16 @@ paperboat run 05
 ```text
 05-rover-lander-python/
 ├── station.toml          # format = 0, port 51305, solver = rk4
-├── descriptor.toml       # [station] view = "web", guidance graph, variables
+├── descriptor.toml       # guidance graph, variables
 ├── station.py            # the station file: registers the lander and the blocks (paperboat_runtime)
 ├── domain/
 │   ├── __init__.py
 │   ├── state.py          # Lander (a station object): 2-D flight, propellant, touchdown, scene
 │   └── blocks.py         # LanderProbe, Guidance, ManualThrusters, Thrusters
-├── station/
-│   ├── index.html        # CRT cockpit markup
-│   ├── cockpit.js        # canvas renderer, signals, key forwarding
-│   └── styles.css        # phosphor palette, scanlines
 ├── expected.json         # touchdown at LZ-1, 0 m altitude, ~62 kg left
 ├── example.toml          # how the golden harness runs it (docs/golden.md)
 └── README.md
 ```
-
-`station.js` (served by the engine at `/paperboat/station.js`) gives the page
-`paperboat.on("signal" | "log" | …)`, `paperboat.entities`, and `paperboat.input(key, down)`.
-The page never simulates anything; it finds the lander's entities by their ids, which the
-station object prefixes with its own (`lander/lander`, `lander/flame`).
 
 The station's code runs out of process, in a Python runtime `paperboatd` leases; `station.py`
 registers each type with its definition (Simplicial's docs/stations.rst). The run's clock

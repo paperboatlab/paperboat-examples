@@ -1,7 +1,7 @@
-"""The lunar module: 2D flight, propellant, touchdown checks and the CRT scene.
+"""The lunar module: 2D flight, propellant, touchdown checks and its scene.
 
 The autopilot lives on the Flow page (domain/blocks.py); this file is only the vehicle and
-the moon. The custom web station (station/index.html) draws the scene the engine sends.
+the moon.
 The lander is a station object: the engine makes one per run and steps it after each pass of
 the Flow; the blocks reach it through `current()`.
 """

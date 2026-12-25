@@ -1,8 +1,7 @@
 """05-rover-lander-python: manual pilot vs autonomous lunar landing (Level 05).
 
 The Flow page is the guidance computer: Lander Telemetry -> GNC Autopilot -> Thrusters. A board
-Switch (or P) hands control to the pilot; W/A/D then fire the engines. The Station page is the
-station's own CRT cockpit (descriptor `[station] view = "web"`).
+Switch (or P) hands control to the pilot; W/A/D then fire the engines.
 
 The engine loads this file into a Python runtime (paperboat_runtime): the lander is a station
 object, the rest are blocks, each registered with its ports and params.
