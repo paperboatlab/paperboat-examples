@@ -12,8 +12,8 @@ BASE_HEIGHT = 1.05
 
 HOME = (0.0, 2.15, 0.0)
 PICK = (-1.15, 0.78, -0.85)
-BIN_A = (1.30, 0.92, -0.46)
-BIN_B = (1.30, 0.92, 0.84)
+BIN_A = (1.30, 0.42, -0.46)  # the top of the crate a bin's first part is put on
+BIN_B = (1.30, 0.42, 0.84)
 
 
 def forward(theta: tuple[float, float, float]) -> tuple[float, float, float]:
