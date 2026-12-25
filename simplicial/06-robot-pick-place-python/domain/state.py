@@ -14,6 +14,8 @@ from domain.stl import load as load_stl
 
 PART = 0.16  # a workpiece's edge, in metres
 GRIP = 0.05 + PART / 2  # from the wrist to the middle of a held part: half the fork's plate, then half the part
+CRATE = (0.26, 0.18, 0.26)
+STEP_UP, STEP_ALONG = 0.20, 0.32  # a pallet's crates are steps: each next one this much higher and further along z
 
 _CAD = Path(__file__).resolve().parent.parent / "data" / "cad"
 
@@ -105,7 +107,10 @@ class RobotCell:
         return self.parts[min(self.current, len(self.parts) - 1)]
 
     def bin_point(self, part: Part) -> tuple[float, float, float]:
-        return BIN_A if part.bin == "A" else BIN_B
+        """The middle of a part that stands in its bin, each part on the crate after the one before."""
+        x, top, z = BIN_A if part.bin == "A" else BIN_B
+        before = sum(other.bin == part.bin for other in self.parts[: part.index])
+        return x, top + before * STEP_UP + PART / 2, z + before * STEP_ALONG
 
     @staticmethod
     def _above(point: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -229,7 +234,7 @@ class RobotCell:
             if part.state == "placed":
                 color = "#22c55e"
             elif part.state == "held":
-                color = "#f59e0b"
+                color = "#0ea5e9"
             else:
                 color = "#cbd5e1"
             parts.append({
@@ -244,12 +249,11 @@ class RobotCell:
         # a cast base, a rotating turret, two arm links and a fork. They are loaded once and
         # sent as Station mesh entities.
         crates = []
-        for row, z in enumerate((-0.78, -0.46, -0.14, 0.18)):
-            crates.append({"id": f"crate-a-{row}", "shape": "box", "pos": [1.30, 0.13 + row * 0.2, z],
-                           "size": [0.26, 0.18, 0.26], "color": "#d6d3d1" if row % 2 == 0 else "#a8a29e"})
-        for row, z in enumerate((-0.78, -0.46, -0.14, 0.18)):
-            crates.append({"id": f"crate-b-{row}", "shape": "box", "pos": [1.30, 0.13 + row * 0.2, z + 1.3],
-                           "size": [0.26, 0.18, 0.26], "color": "#d6d3d1" if row % 2 == 0 else "#a8a29e"})
+        for pallet, (x, top, z) in (("a", BIN_A), ("b", BIN_B)):
+            for row in range(4):  # the first part goes on the second
+                middle = [x, top + (row - 1) * STEP_UP - CRATE[1] / 2, z + (row - 1) * STEP_ALONG]
+                crates.append({"id": f"crate-{pallet}-{row}", "shape": "box", "pos": [round(v, 4) for v in middle],
+                               "size": list(CRATE), "color": "#d6d3d1" if row % 2 == 0 else "#a8a29e"})
         return [
             {"id": "floor", "shape": "box", "pos": [0, -0.06, 0], "size": [6.4, 0.12, 4.8], "color": "#1f2429"},
             self._cad("base", "#3f3f46", (0.0, 0.0, 0.0)),
