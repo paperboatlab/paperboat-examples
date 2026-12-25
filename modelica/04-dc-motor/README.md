@@ -7,7 +7,7 @@ Modelica Standard Library parts from two domains: an armature circuit (`Modelica
 ## Open
 
 ```sh
-paperboat package add omc Modelica@4.1.0   # once: the MSL it uses
+paperboat package add omc Modelica@4.0.0   # once: the MSL it uses
 paperboat app open articula modelica/04-dc-motor
 ```
 
