@@ -7,7 +7,7 @@ A feedback loop from MSL blocks: a PI controller (`Modelica.Blocks.Continuous.Li
 ## Open
 
 ```sh
-paperboat addon add modelica-library Modelica@4.1.0   # once: the MSL it uses
+paperboat addon add modelica-library Modelica@4.0.0   # once: the MSL it uses
 paperboat app open articula modelica/06-speed-control
 ```
 

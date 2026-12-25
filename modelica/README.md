@@ -9,9 +9,9 @@ set is ex#46. Back to the [repository](../README.md).
 | [01-decay](01-decay/) | One state, one equation | none |
 | [02-mass-spring-damper](02-mass-spring-damper/) | Second order as two equations | none |
 | [03-tank-loop](03-tank-loop/) | A package of your own: connector, record, function, block | none |
-| [04-dc-motor](04-dc-motor/) | Electrical and rotational parts in one model | MSL 4.1.0 |
-| [05-double-pendulum](05-double-pendulum/) | MultiBody, drawn in 3D | MSL 4.1.0 |
-| [06-speed-control](06-speed-control/) | A limited PI controller in a feedback loop | MSL 4.1.0 |
+| [04-dc-motor](04-dc-motor/) | Electrical and rotational parts in one model | MSL 4.0.0 |
+| [05-double-pendulum](05-double-pendulum/) | MultiBody, drawn in 3D | MSL 4.0.0 |
+| [06-speed-control](06-speed-control/) | A limited PI controller in a feedback loop | MSL 4.0.0 |
 
 Each folder is an Articula workspace: the model (`.mo`), a `simulate.mos` that writes
 `build/<Model>_res.csv` (Articula has no headless simulate yet, articula#45), the golden file and an
