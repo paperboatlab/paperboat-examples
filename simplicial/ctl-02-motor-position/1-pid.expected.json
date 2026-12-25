@@ -1,8 +1,8 @@
 {
   "status": "done",
   "signals": {
-    "position": [1.001689, 1e-06],
-    "voltage": [1.990426, 2e-06]
+    "position": [1.001672, 1e-06],
+    "voltage": [1.990575, 2e-06]
   },
   "logs": []
 }
