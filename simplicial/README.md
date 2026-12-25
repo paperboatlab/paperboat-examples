@@ -45,5 +45,5 @@ cd 01-smart-thermostat-python && ../../../simplicial/bin/simplicial host . --run
 
 02 needs Simplicial's optional control and optimization toolkits, 08 runs the OpenCV pipeline when
 the opencv toolkit is installed (`paperboat toolkit install <name>`), and 07 needs numpy
-(`paperboat package add python numpy`). Each
+(`paperboat addon add python-package numpy`). Each
 level's README walks through it; writing your own station is in Simplicial's docs.

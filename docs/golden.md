@@ -80,8 +80,8 @@ that moved it.
   with a folder of your own (made first) as omc's `HOME`, so the libraries stay installed between runs:
   `exec podman run --rm -v "$PWD:$PWD:Z" -v "$HOME/.cache/omc-home:/omc:Z" -w "$PWD" --tmpfs /tmp -e HOME=/omc docker.io/openmodelica/openmodelica:v1.27.1-minimal omc "$@"`.
   That image has no Modelica Standard Library: a model that uses it pins it in its `.mos`,
-  `installPackage(Modelica, "4.1.0", exactMatch = true)` (a no-op once installed) and
-  `loadModel(Modelica, {"4.1.0"})`, and in its `uses` annotation.
+  `installPackage(Modelica, "4.0.0", exactMatch = true)` (a no-op once installed) and
+  `loadModel(Modelica, {"4.0.0"})`, and in its `uses` annotation.
 - **malachite:** Malachite has no headless check yet: its index (notes, `[[links]]`, backlinks) is
   built only in the server (`server/noteIndex.ts`, `server/index.ts` before malachite#293), and
   `paperboat hub show` reads only hubs already on the machine's list. Until a command such as

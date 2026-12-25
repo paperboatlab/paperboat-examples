@@ -1,8 +1,8 @@
 // The headless run the golden check makes (Articula has no headless simulate yet: articula#45).
 // omc writes build/DoublePendulum_res.csv; run it with `omc simulate.mos` from this folder.
 mkdir("build"); cd("build"); deleteFile("DoublePendulum_res.csv");
-if not installPackage(Modelica, "4.1.0", exactMatch = true) then print(getErrorString()); exit(1); end if;
-if not loadModel(Modelica, {"4.1.0"}) then print(getErrorString()); exit(1); end if;
+if not installPackage(Modelica, "4.0.0", exactMatch = true) then print(getErrorString()); exit(1); end if;
+if not loadModel(Modelica, {"4.0.0"}) then print(getErrorString()); exit(1); end if;
 if not loadFile("../DoublePendulum.mo") then print(getErrorString()); exit(1); end if;
 simulate(DoublePendulum, numberOfIntervals = 12, outputFormat = "csv");  // golden.json's times: the model's own Interval is finer, for the plots
 if not regularFileExists("DoublePendulum_res.csv") then print(getErrorString()); exit(1); end if;

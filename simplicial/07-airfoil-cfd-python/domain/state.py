@@ -64,10 +64,11 @@ class WindTunnel:
         return cx + lx * math.cos(a) + ly * math.sin(a), cy + lx * math.sin(a) - ly * math.cos(a)
 
     def _color(self, speed: float) -> str:
+        # Blue (slow) to amber (fast): both ends stand out on a light and on a dark scene.
         t = min(1.0, max(0.0, speed / max(self.speed * 1.5, 1e-6)))
-        r = int(40 + 215 * t)
-        g = int(120 + 110 * t)
-        b = int(230 - 150 * t)
+        r = int(40 + 177 * t)
+        g = 120
+        b = int(230 - 224 * t)
         return f"#{r:02x}{g:02x}{b:02x}"
 
     def _static_entities(self) -> list[dict]:
@@ -92,7 +93,7 @@ class WindTunnel:
                 "shape": "line",
                 "pos": [points[index][0], points[index][1], 0.0],
                 "to": [points[index + 1][0], points[index + 1][1], 0.0],
-                "color": "#e2e8f0",
+                "color": "#8b5cf6",
             })
         # Chord line and the angle-of-attack arc.
         cx, cy = self._scene(self.lattice.cx, self.lattice.cy)
