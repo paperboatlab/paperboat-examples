@@ -1,0 +1,326 @@
+{
+ "paperboat": 1,
+ "station": {
+  "name": "scratchpad"
+ },
+ "flow": {
+  "flow": "signal",
+  "nodes": [
+   {
+    "id": "set-point",
+    "type": "step",
+    "pos": [
+     0,
+     200
+    ],
+    "params": {
+     "at": 10,
+     "value": 50
+    }
+   },
+   {
+    "id": "error",
+    "type": "sum",
+    "pos": [
+     130,
+     200
+    ],
+    "params": {
+     "signs": "+--"
+    }
+   },
+   {
+    "id": "pi",
+    "type": "pid",
+    "pos": [
+     270,
+     200
+    ],
+    "params": {
+     "kp": 2.0,
+     "ki": 0.03333,
+     "u_min": 0,
+     "u_max": 100
+    }
+   },
+   {
+    "id": "cold",
+    "type": "step",
+    "pos": [
+     320,
+     40
+    ],
+    "params": {
+     "at": 900,
+     "value": -10
+    }
+   },
+   {
+    "id": "in",
+    "type": "sum",
+    "pos": [
+     450,
+     200
+    ],
+    "params": {
+     "signs": "++"
+    }
+   },
+   {
+    "id": "heater",
+    "type": "transfer_fn",
+    "pos": [
+     570,
+     200
+    ],
+    "params": {
+     "num": "1",
+     "den": "60 1"
+    }
+   },
+   {
+    "id": "pipe",
+    "type": "transport_delay",
+    "pos": [
+     770,
+     200
+    ],
+    "params": {
+     "delay": 60.0
+    }
+   },
+   {
+    "id": "temperature",
+    "type": "scope",
+    "pos": [
+     1050,
+     100
+    ],
+    "params": {
+     "inputs": 2
+    }
+   },
+   {
+    "id": "power",
+    "type": "graph",
+    "pos": [
+     1050,
+     340
+    ],
+    "params": {}
+   },
+   {
+    "id": "model",
+    "type": "transfer_fn",
+    "pos": [
+     450,
+     450
+    ],
+    "params": {
+     "num": "1",
+     "den": "60 1"
+    }
+   },
+   {
+    "id": "model-pipe",
+    "type": "transport_delay",
+    "pos": [
+     660,
+     530
+    ],
+    "params": {
+     "delay": 60.0
+    }
+   },
+   {
+    "id": "ahead",
+    "type": "sum",
+    "pos": [
+     810,
+     450
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   }
+  ],
+  "edges": [
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "error",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "pipe",
+     "y"
+    ],
+    "to": [
+     "error",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "error",
+     "y"
+    ],
+    "to": [
+     "pi",
+     "e"
+    ]
+   },
+   {
+    "from": [
+     "pi",
+     "u"
+    ],
+    "to": [
+     "in",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "cold",
+     "y"
+    ],
+    "to": [
+     "in",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "in",
+     "y"
+    ],
+    "to": [
+     "heater",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "heater",
+     "y"
+    ],
+    "to": [
+     "pipe",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "temperature",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "pipe",
+     "y"
+    ],
+    "to": [
+     "temperature",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "pi",
+     "u"
+    ],
+    "to": [
+     "power",
+     "in"
+    ]
+   },
+   {
+    "from": [
+     "pi",
+     "u"
+    ],
+    "to": [
+     "model",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "model",
+     "y"
+    ],
+    "to": [
+     "model-pipe",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "model",
+     "y"
+    ],
+    "to": [
+     "ahead",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "model-pipe",
+     "y"
+    ],
+    "to": [
+     "ahead",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "ahead",
+     "y"
+    ],
+    "to": [
+     "error",
+     "c"
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "id": "plant",
+    "kind": "visual",
+    "label": "Heater and pipe",
+    "nodes": [
+     "in",
+     "heater",
+     "pipe"
+    ]
+   },
+   {
+    "id": "smith",
+    "kind": "visual",
+    "label": "Smith predictor",
+    "nodes": [
+     "model",
+     "model-pipe",
+     "ahead"
+    ]
+   }
+  ]
+ },
+ "run": {
+  "duration": 1800,
+  "dt": 0.1
+ }
+}

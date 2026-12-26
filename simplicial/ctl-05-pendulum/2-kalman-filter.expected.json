@@ -1,0 +1,9 @@
+{
+  "status": "done",
+  "signals": {
+    "angle": [-7.1e-05, 1e-06],
+    "control": [0.230435, 1e-06],
+    "position": [0.50083, 1e-06]
+  },
+  "logs": []
+}
