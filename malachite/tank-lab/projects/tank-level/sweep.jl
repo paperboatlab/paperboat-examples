@@ -3,6 +3,7 @@
 # notes/pump-check.md (kp 40, ki 2).
 
 ## The plant and the loop
+using JulixPlot
 const A, a, g = 600.0, 0.5, 981.0   # tank area [cm²], outlet area [cm²], gravity [cm/s²]
 const qmax = 400.0                  # pump flow at 100 % [cm³/s]
 
