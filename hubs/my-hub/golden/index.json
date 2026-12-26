@@ -4,10 +4,10 @@
     "README.md": ["start-here.md", "example.toml", null, null],
     "balcony/balcony.md": ["balcony/watering.psf", "todo.md"],
     "journal/2026-11-28.md": ["uni/numerics-hw4/hw4.md", "uni/stats-hw2/hw2.md", "pedal/pedal.md"],
-    "pedal/pedal.md": ["pedal/ToneFilter.mo", "pedal/knobs.jl", "pedal/tone.psf", "pedal/diagrams/pedal-1.diagram.svg"],
+    "pedal/pedal.md": ["pedal/box.stl", "pedal/ToneFilter.mo", "pedal/knobs.jl", "pedal/tone.psf", "pedal/diagrams/pedal-1.diagram.svg"],
     "start-here.md": ["balcony/balcony.md", "uni/numerics-hw4/hw4.md", "uni/stats-hw2/hw2.md", "pedal/pedal.md", null, "todo.md", "journal/2026-11-28.md"],
     "todo.md": ["uni/stats-hw2/hw2.md", "uni/numerics-hw4/hw4.md", "pedal/ToneFilter.mo", "balcony/watering.psf"],
-    "uni/numerics-hw4/hw4.md": ["uni/numerics-hw4/cooling.jl", "uni/numerics-hw4/plot.jl"],
+    "uni/numerics-hw4/hw4.md": ["uni/numerics-hw4/cooling.jl", "uni/numerics-hw4/plot.jl", "uni/numerics-hw4/save.jl", "uni/numerics-hw4/cooling.pbr"],
     "uni/stats-hw2/hw2.md": ["uni/stats-hw2/survey.csv", "uni/stats-hw2/summary.py"]
   },
   "backlinks": {

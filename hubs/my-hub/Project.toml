@@ -1,3 +1,4 @@
 [deps]
+JulixBase = "72d29053-f956-442a-9faf-58a0ffe5c22e"
 JulixPlot = "a0581f93-fa5f-40d4-84b8-c56ea884187e"
 TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"

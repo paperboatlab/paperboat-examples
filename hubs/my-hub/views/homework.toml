@@ -1,0 +1,7 @@
+name = "Homework"
+show = "timeline"
+date = "created"
+until = "due"
+
+[filter]
+kind = "homework"
