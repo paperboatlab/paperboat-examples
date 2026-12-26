@@ -14,14 +14,13 @@ K_place = place(A, B, [-2, -2.5, -3, -3.5])
 K = lqr(Continuous, A, B, diagm([10.0, 1, 100, 1]), 0.1I(1))
 poles_closed = eigvals(A - B * K)                     # all on the left: it stands
 
-## Into the flow: its variable K, which the block State feedback reads as text, a row after the other: "1 2; 3 4".
-## Four digits are enough here, and the block's card, which shows the text, stays narrow.
-as_text(M) = join((join(round.(row; sigdigits = 4), " ") for row in eachrow(M)), "; ")
-set_variable!("1-state-feedback.psf", "K", as_text(K))
+## Into the flow: its variable K, a matrix, which the block State feedback reads. Four digits are enough here.
+rounded(M) = round.(M; sigdigits = 4)
+set_variable!("1-state-feedback.psf", "K", rounded(K))
 
 ## Only the position and the angle are measured, with noise: a Kalman filter finds the two speeds
 Ts = 0.01
 sys = c2d(ss(A, B, C[[1, 3], :], 0), Ts)
 for (name, M) in ("Ad" => sys.A, "Bd" => sys.B, "Cd" => sys.C, "K" => K)
-    set_variable!("2-kalman-filter.psf", name, as_text(M))
+    set_variable!("2-kalman-filter.psf", name, rounded(M))
 end
