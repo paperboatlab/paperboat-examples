@@ -16,3 +16,5 @@ A plain Markdown task list: `- [ ]` is open, `- [x]` is done. In your own copy, 
 - [ ] Pedal: try a 10 nF tone cap (brighter) in [[ToneFilter.mo]]
 - [ ] Balcony: a fourth pot, `times = 4` in [[watering.psf]]
 - [ ] Return the library books
+
+The homeworks also stand on a timeline. Press Alt 2 for Views and choose *Homework* in its menu of views: each has a bar from the day it was started to the day it is due.
