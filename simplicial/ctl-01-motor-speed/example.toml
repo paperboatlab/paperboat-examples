@@ -1,0 +1,18 @@
+# The golden harness's manifest (docs/golden.md): each flow headless on Simplicial's scratchpad, built from a simplicial
+# checkout with the control toolkit in it (as for hubs/my-hub), compared with its golden file.
+kind = "simplicial"
+app = "simplicial"
+name = "Control 01 Motor Speed"
+description = "A DC motor's speed under a PI, with the load fed forward"
+
+[[check]]
+name = "motor-speed"
+requires = ["cmake"]
+build = [
+  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+]
+run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "motor-speed.psf"]
+timeout = 2400   # seconds per command: the first build compiles the engine
+output = "simplicial"
+golden = "expected.json"

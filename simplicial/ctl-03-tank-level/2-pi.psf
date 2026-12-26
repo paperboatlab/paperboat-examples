@@ -1,0 +1,230 @@
+{
+ "paperboat": 1,
+ "station": {
+  "name": "scratchpad"
+ },
+ "flow": {
+  "flow": "signal",
+  "nodes": [
+   {
+    "id": "set-point",
+    "type": "step",
+    "pos": [
+     0,
+     200
+    ],
+    "params": {
+     "at": 0,
+     "value": 1
+    }
+   },
+   {
+    "id": "error",
+    "type": "sum",
+    "pos": [
+     130,
+     200
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   },
+   {
+    "id": "pi",
+    "type": "pid",
+    "pos": [
+     270,
+     200
+    ],
+    "params": {
+     "kp": 2,
+     "ki": 0.05,
+     "u_min": 0,
+     "u_max": 1
+    }
+   },
+   {
+    "id": "tap",
+    "type": "step",
+    "pos": [
+     270,
+     340
+    ],
+    "params": {
+     "at": 200,
+     "value": 0.01
+    }
+   },
+   {
+    "id": "flows",
+    "type": "mux",
+    "pos": [
+     430,
+     208
+    ],
+    "params": {}
+   },
+   {
+    "id": "tank",
+    "type": "rhs",
+    "pos": [
+     550,
+     180
+    ],
+    "params": {
+     "f": "(0.05*u1 - 0.02*sqrt(max(x1,0)) - u2)/2",
+     "x0": "0.2"
+    }
+   },
+   {
+    "id": "measured",
+    "type": "demux",
+    "pos": [
+     790,
+     208
+    ],
+    "params": {
+     "names": "level"
+    }
+   },
+   {
+    "id": "level",
+    "type": "scope",
+    "pos": [
+     1070,
+     100
+    ],
+    "params": {
+     "inputs": 2
+    }
+   },
+   {
+    "id": "valve",
+    "type": "graph",
+    "pos": [
+     1070,
+     340
+    ],
+    "params": {}
+   }
+  ],
+  "edges": [
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "error",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "measured",
+     "level"
+    ],
+    "to": [
+     "error",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "error",
+     "y"
+    ],
+    "to": [
+     "pi",
+     "e"
+    ]
+   },
+   {
+    "from": [
+     "pi",
+     "u"
+    ],
+    "to": [
+     "flows",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "tap",
+     "y"
+    ],
+    "to": [
+     "flows",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "flows",
+     "y"
+    ],
+    "to": [
+     "tank",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "tank",
+     "x"
+    ],
+    "to": [
+     "measured",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "level",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "measured",
+     "level"
+    ],
+    "to": [
+     "level",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "pi",
+     "u"
+    ],
+    "to": [
+     "valve",
+     "in"
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "id": "plant",
+    "kind": "visual",
+    "label": "Tank",
+    "nodes": [
+     "flows",
+     "tank",
+     "measured"
+    ]
+   }
+  ]
+ },
+ "run": {
+  "duration": 400,
+  "dt": 0.05
+ }
+}

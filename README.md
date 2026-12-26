@@ -12,7 +12,7 @@ hubs of notes, and hubs that use them all. They exist to prove the apps and to l
 ## Layout
 
 ```text
-simplicial/   the ten-level Simplicial tutorial curriculum: stations and flows
+simplicial/   the ten-level Simplicial tutorial curriculum, stations and flows, and five control examples
 julix/        standalone Julix folders: scripts and notebooks
 modelica/     standalone Modelica models, for Articula and omc
 malachite/    standalone Malachite hubs: Markdown notes

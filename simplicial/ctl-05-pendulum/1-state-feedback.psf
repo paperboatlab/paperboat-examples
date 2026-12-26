@@ -1,0 +1,328 @@
+{
+  "paperboat": 1,
+  "station": {
+    "name": "pendulum-on-a-cart",
+    "version": "0.1.0",
+    "path": "pendulum.pst"
+  },
+  "flow": {
+    "flow": "signal",
+    "nodes": [
+      {
+        "id": "set-point",
+        "type": "step",
+        "pos": [
+          0,
+          180
+        ],
+        "params": {
+          "at": 3,
+          "value": 0.5
+        }
+      },
+      {
+        "id": "offset",
+        "type": "sum",
+        "pos": [
+          130,
+          188
+        ],
+        "params": {
+          "signs": "-+"
+        }
+      },
+      {
+        "id": "state",
+        "type": "mux",
+        "pos": [
+          290,
+          180
+        ],
+        "params": {
+          "names": "position speed angle rate"
+        }
+      },
+      {
+        "id": "feedback",
+        "type": "state_feedback",
+        "pos": [
+          490,
+          170
+        ],
+        "params": {
+          "K": {
+            "var": "K"
+          }
+        }
+      },
+      {
+        "id": "u",
+        "type": "demux",
+        "pos": [
+          860,
+          188
+        ],
+        "params": {
+          "names": "force"
+        }
+      },
+      {
+        "id": "push",
+        "type": "step",
+        "pos": [
+          860,
+          370
+        ],
+        "params": {
+          "at": 8,
+          "value": 2
+        }
+      },
+      {
+        "id": "push-ends",
+        "type": "step",
+        "pos": [
+          860,
+          490
+        ],
+        "params": {
+          "at": 8.2,
+          "value": -2
+        }
+      },
+      {
+        "id": "force",
+        "type": "sum",
+        "pos": [
+          1000,
+          180
+        ],
+        "params": {
+          "signs": "+++"
+        }
+      },
+      {
+        "id": "cart",
+        "type": "cart",
+        "pos": [
+          1140,
+          150
+        ],
+        "params": {}
+      },
+      {
+        "id": "position",
+        "type": "scope",
+        "pos": [
+          1510,
+          40
+        ],
+        "params": {
+          "inputs": 2
+        }
+      },
+      {
+        "id": "angle",
+        "type": "graph",
+        "pos": [
+          1510,
+          190
+        ],
+        "params": {}
+      },
+      {
+        "id": "control",
+        "type": "graph",
+        "pos": [
+          1510,
+          340
+        ],
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "from": [
+          "set-point",
+          "y"
+        ],
+        "to": [
+          "offset",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "offset",
+          "y"
+        ],
+        "to": [
+          "state",
+          "position"
+        ]
+      },
+      {
+        "from": [
+          "state",
+          "y"
+        ],
+        "to": [
+          "feedback",
+          "x"
+        ]
+      },
+      {
+        "from": [
+          "feedback",
+          "u"
+        ],
+        "to": [
+          "u",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "u",
+          "force"
+        ],
+        "to": [
+          "force",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "push",
+          "y"
+        ],
+        "to": [
+          "force",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "push-ends",
+          "y"
+        ],
+        "to": [
+          "force",
+          "c"
+        ]
+      },
+      {
+        "from": [
+          "force",
+          "y"
+        ],
+        "to": [
+          "cart",
+          "force"
+        ]
+      },
+      {
+        "from": [
+          "set-point",
+          "y"
+        ],
+        "to": [
+          "position",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "position"
+        ],
+        "to": [
+          "position",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "angle"
+        ],
+        "to": [
+          "angle",
+          "in"
+        ]
+      },
+      {
+        "from": [
+          "u",
+          "force"
+        ],
+        "to": [
+          "control",
+          "in"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "position"
+        ],
+        "to": [
+          "offset",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "speed"
+        ],
+        "to": [
+          "state",
+          "speed"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "angle"
+        ],
+        "to": [
+          "state",
+          "angle"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "rate"
+        ],
+        "to": [
+          "state",
+          "rate"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "pushes",
+        "kind": "visual",
+        "label": "A push at 8 s",
+        "nodes": [
+          "push",
+          "push-ends"
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "K",
+      "type": "matrix",
+      "value": "[-10.0 -11.76 -73.54 -14.83]"
+    }
+  ],
+  "run": {
+    "duration": 14,
+    "dt": 0.01
+  }
+}

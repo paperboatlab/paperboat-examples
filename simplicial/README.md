@@ -23,6 +23,24 @@ Ports follow the level number (`station.toml` is the source). Every level has a 
 harness checks (`example.toml`, `expected.json`). The design of the curriculum is in [`docs/`](docs/),
 its station mockups in [`assets/`](assets/).
 
+## Control examples
+
+Five more, with the blocks of the control toolkit. They need Simplicial 0.16.0 or later and the control package
+(`paperboat package install control`). The first four are flows for the scratchpad, Simplicial's own station; the last has
+a station of its own, already built. Each says what to look at and what to try.
+
+| Folder | What it shows |
+| --- | --- |
+| `ctl-01-motor-speed/` | A PI on a motor's speed, and the load fed forward |
+| `ctl-02-motor-position/` | One PID on the motor's position, then two loops, one in the other |
+| `ctl-03-tank-level/` | A tank's valve that is only on or off, then a PI |
+| `ctl-04-heater-dead-time/` | A sensor far down the pipe: a PI alone swings for ever, with a Smith predictor it settles |
+| `ctl-05-pendulum/` | LQR designed in Julia from the station's own model, run in Simplicial, then with a Kalman filter |
+
+```sh
+paperboat open simplicial/ctl-01-motor-speed/motor-speed.psf
+```
+
 ## Run one
 
 ```sh

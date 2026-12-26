@@ -1,0 +1,10 @@
+[station]
+format = 0
+name = "pendulum-on-a-cart"
+version = "0.1.0"
+engine = ">=0.14"
+language = "cpp"
+run = "build/paperboat-pendulum"
+port = 8792
+descriptor = "descriptor.toml"
+toolkits = ["control"]

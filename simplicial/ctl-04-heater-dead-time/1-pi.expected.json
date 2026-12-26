@@ -1,0 +1,8 @@
+{
+  "status": "done",
+  "signals": {
+    "power": [41.598719, 4e-05],
+    "temperature": [59.113059, 6e-05]
+  },
+  "logs": []
+}

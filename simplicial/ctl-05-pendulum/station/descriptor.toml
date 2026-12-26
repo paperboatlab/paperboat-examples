@@ -1,0 +1,13 @@
+# A pendulum on a cart: one station object, and the built-in and the control blocks for its flows.
+domain = "pendulum"
+import = ["base", "math", "signal", "continuous", "discrete", "board", "control"]
+
+[station]
+objects = [{ id = "cart", type = "cart", props = { angle0 = 5 } }]
+
+[graph]
+nodes = [
+  { id = "cart", type = "cart", pos = [200, 0] },
+  { id = "angle", type = "graph", pos = [420, 0] },
+]
+edges = [{ from = ["cart", "angle"], to = ["angle", "in"] }]

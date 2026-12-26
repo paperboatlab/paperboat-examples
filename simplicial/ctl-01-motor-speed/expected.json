@@ -1,0 +1,8 @@
+{
+  "status": "done",
+  "signals": {
+    "speed": [0.999999, 1e-06],
+    "voltage": [12.010002, 1e-05]
+  },
+  "logs": []
+}

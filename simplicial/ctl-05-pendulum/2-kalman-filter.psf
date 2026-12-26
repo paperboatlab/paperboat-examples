@@ -1,0 +1,579 @@
+{
+  "paperboat": 1,
+  "station": {
+    "name": "pendulum-on-a-cart",
+    "version": "0.1.0",
+    "path": "pendulum.pst"
+  },
+  "flow": {
+    "flow": "signal",
+    "nodes": [
+      {
+        "id": "set-point",
+        "type": "step",
+        "pos": [
+          0,
+          180
+        ],
+        "params": {
+          "at": 3,
+          "value": 0.5
+        }
+      },
+      {
+        "id": "offset",
+        "type": "sum",
+        "pos": [
+          130,
+          188
+        ],
+        "params": {
+          "signs": "-+"
+        }
+      },
+      {
+        "id": "state",
+        "type": "mux",
+        "pos": [
+          290,
+          180
+        ],
+        "params": {
+          "names": "position speed angle rate"
+        }
+      },
+      {
+        "id": "feedback",
+        "type": "state_feedback",
+        "pos": [
+          490,
+          170
+        ],
+        "params": {
+          "K": {
+            "var": "K"
+          }
+        }
+      },
+      {
+        "id": "u",
+        "type": "demux",
+        "pos": [
+          860,
+          188
+        ],
+        "params": {
+          "names": "force"
+        }
+      },
+      {
+        "id": "push",
+        "type": "step",
+        "pos": [
+          860,
+          370
+        ],
+        "params": {
+          "at": 8,
+          "value": 2
+        }
+      },
+      {
+        "id": "push-ends",
+        "type": "step",
+        "pos": [
+          860,
+          490
+        ],
+        "params": {
+          "at": 8.2,
+          "value": -2
+        }
+      },
+      {
+        "id": "force",
+        "type": "sum",
+        "pos": [
+          1000,
+          180
+        ],
+        "params": {
+          "signs": "+++"
+        }
+      },
+      {
+        "id": "cart",
+        "type": "cart",
+        "pos": [
+          1140,
+          150
+        ],
+        "params": {}
+      },
+      {
+        "id": "position",
+        "type": "scope",
+        "pos": [
+          1510,
+          40
+        ],
+        "params": {
+          "inputs": 2
+        }
+      },
+      {
+        "id": "angle",
+        "type": "graph",
+        "pos": [
+          1510,
+          190
+        ],
+        "params": {}
+      },
+      {
+        "id": "control",
+        "type": "graph",
+        "pos": [
+          1510,
+          340
+        ],
+        "params": {}
+      },
+      {
+        "id": "position-noise",
+        "type": "random_number",
+        "pos": [
+          290,
+          780
+        ],
+        "params": {
+          "min": -0.003,
+          "max": 0.003,
+          "seed": 1
+        }
+      },
+      {
+        "id": "angle-noise",
+        "type": "random_number",
+        "pos": [
+          290,
+          910
+        ],
+        "params": {
+          "min": -0.003,
+          "max": 0.003,
+          "seed": 2
+        }
+      },
+      {
+        "id": "position-sensor",
+        "type": "sum",
+        "pos": [
+          490,
+          780
+        ],
+        "params": {
+          "signs": "++"
+        }
+      },
+      {
+        "id": "angle-sensor",
+        "type": "sum",
+        "pos": [
+          490,
+          910
+        ],
+        "params": {
+          "signs": "++"
+        }
+      },
+      {
+        "id": "measured",
+        "type": "mux",
+        "pos": [
+          630,
+          840
+        ],
+        "params": {
+          "names": "position angle"
+        }
+      },
+      {
+        "id": "last-force",
+        "type": "unit_delay",
+        "pos": [
+          610,
+          1090
+        ],
+        "params": {
+          "sample_time": 0.01
+        }
+      },
+      {
+        "id": "force-list",
+        "type": "mux",
+        "pos": [
+          745,
+          1090
+        ],
+        "params": {
+          "names": "force"
+        }
+      },
+      {
+        "id": "filter",
+        "type": "kalman",
+        "pos": [
+          890,
+          800
+        ],
+        "params": {
+          "A": {
+            "var": "Ad"
+          },
+          "B": {
+            "var": "Bd"
+          },
+          "C": {
+            "var": "Cd"
+          },
+          "Q": "1e-8 0 0 0; 0 1e-5 0 0; 0 0 1e-8 0; 0 0 0 1e-5",
+          "R": "3e-6 0; 0 3e-6",
+          "sample_time": 0.01
+        }
+      },
+      {
+        "id": "estimate",
+        "type": "demux",
+        "pos": [
+          1900,
+          840
+        ],
+        "params": {
+          "names": "position speed angle rate"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": [
+          "set-point",
+          "y"
+        ],
+        "to": [
+          "offset",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "offset",
+          "y"
+        ],
+        "to": [
+          "state",
+          "position"
+        ]
+      },
+      {
+        "from": [
+          "state",
+          "y"
+        ],
+        "to": [
+          "feedback",
+          "x"
+        ]
+      },
+      {
+        "from": [
+          "feedback",
+          "u"
+        ],
+        "to": [
+          "u",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "u",
+          "force"
+        ],
+        "to": [
+          "force",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "push",
+          "y"
+        ],
+        "to": [
+          "force",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "push-ends",
+          "y"
+        ],
+        "to": [
+          "force",
+          "c"
+        ]
+      },
+      {
+        "from": [
+          "force",
+          "y"
+        ],
+        "to": [
+          "cart",
+          "force"
+        ]
+      },
+      {
+        "from": [
+          "set-point",
+          "y"
+        ],
+        "to": [
+          "position",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "position"
+        ],
+        "to": [
+          "position",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "angle"
+        ],
+        "to": [
+          "angle",
+          "in"
+        ]
+      },
+      {
+        "from": [
+          "u",
+          "force"
+        ],
+        "to": [
+          "control",
+          "in"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "position"
+        ],
+        "to": [
+          "position-sensor",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "position-noise",
+          "y"
+        ],
+        "to": [
+          "position-sensor",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "cart",
+          "angle"
+        ],
+        "to": [
+          "angle-sensor",
+          "a"
+        ]
+      },
+      {
+        "from": [
+          "angle-noise",
+          "y"
+        ],
+        "to": [
+          "angle-sensor",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "position-sensor",
+          "y"
+        ],
+        "to": [
+          "measured",
+          "position"
+        ]
+      },
+      {
+        "from": [
+          "angle-sensor",
+          "y"
+        ],
+        "to": [
+          "measured",
+          "angle"
+        ]
+      },
+      {
+        "from": [
+          "measured",
+          "y"
+        ],
+        "to": [
+          "filter",
+          "y"
+        ]
+      },
+      {
+        "from": [
+          "u",
+          "force"
+        ],
+        "to": [
+          "last-force",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "last-force",
+          "y"
+        ],
+        "to": [
+          "force-list",
+          "force"
+        ]
+      },
+      {
+        "from": [
+          "force-list",
+          "y"
+        ],
+        "to": [
+          "filter",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "filter",
+          "x_hat"
+        ],
+        "to": [
+          "estimate",
+          "u"
+        ]
+      },
+      {
+        "from": [
+          "estimate",
+          "position"
+        ],
+        "to": [
+          "offset",
+          "b"
+        ]
+      },
+      {
+        "from": [
+          "estimate",
+          "speed"
+        ],
+        "to": [
+          "state",
+          "speed"
+        ]
+      },
+      {
+        "from": [
+          "estimate",
+          "angle"
+        ],
+        "to": [
+          "state",
+          "angle"
+        ]
+      },
+      {
+        "from": [
+          "estimate",
+          "rate"
+        ],
+        "to": [
+          "state",
+          "rate"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "pushes",
+        "kind": "visual",
+        "label": "A push at 8 s",
+        "nodes": [
+          "push",
+          "push-ends"
+        ]
+      },
+      {
+        "id": "sensors",
+        "kind": "visual",
+        "label": "Noisy sensors",
+        "nodes": [
+          "position-noise",
+          "angle-noise",
+          "position-sensor",
+          "angle-sensor",
+          "measured"
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "K",
+      "type": "matrix",
+      "value": "[-10.0 -11.76 -73.54 -14.83]"
+    },
+    {
+      "name": "Ad",
+      "type": "matrix",
+      "value": "[1.0 0.009995 -9.809e-5 -3.27e-7; 0.0 0.999 -0.01962 -9.809e-5; 0.0 9.999e-6 1.001 0.01; 0.0 0.002 0.2355 1.001]"
+    },
+    {
+      "name": "Bd",
+      "type": "matrix",
+      "value": "[4.998e-5; 0.009996; -9.999e-5; -0.02]"
+    },
+    {
+      "name": "Cd",
+      "type": "matrix",
+      "value": "[1.0 0.0 0.0 0.0; 0.0 0.0 1.0 0.0]"
+    }
+  ],
+  "run": {
+    "duration": 14,
+    "dt": 0.01
+  }
+}

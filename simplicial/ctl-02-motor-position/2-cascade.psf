@@ -1,0 +1,380 @@
+{
+ "paperboat": 1,
+ "station": {
+  "name": "scratchpad"
+ },
+ "flow": {
+  "flow": "signal",
+  "nodes": [
+   {
+    "id": "set-point",
+    "type": "step",
+    "pos": [
+     0,
+     200
+    ],
+    "params": {
+     "at": 0.5,
+     "value": 1
+    }
+   },
+   {
+    "id": "error",
+    "type": "sum",
+    "pos": [
+     130,
+     200
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   },
+   {
+    "id": "position-gain",
+    "type": "gain",
+    "pos": [
+     260,
+     200
+    ],
+    "params": {
+     "k": 2
+    }
+   },
+   {
+    "id": "speed-error",
+    "type": "sum",
+    "pos": [
+     390,
+     200
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   },
+   {
+    "id": "speed-pi",
+    "type": "pid",
+    "pos": [
+     530,
+     200
+    ],
+    "params": {
+     "kp": 32.4,
+     "ki": 66.7,
+     "u_min": -24,
+     "u_max": 24
+    }
+   },
+   {
+    "id": "load",
+    "type": "step",
+    "pos": [
+     1030,
+     20
+    ],
+    "params": {
+     "at": 8,
+     "value": 0.02
+    }
+   },
+   {
+    "id": "angle",
+    "type": "integrator",
+    "pos": [
+     1500,
+     200
+    ],
+    "params": {}
+   },
+   {
+    "id": "position",
+    "type": "scope",
+    "pos": [
+     1640,
+     100
+    ],
+    "params": {
+     "inputs": 2
+    }
+   },
+   {
+    "id": "voltage",
+    "type": "graph",
+    "pos": [
+     1640,
+     340
+    ],
+    "params": {}
+   },
+   {
+    "id": "emf",
+    "type": "sum",
+    "pos": [
+     710,
+     200
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   },
+   {
+    "id": "winding",
+    "type": "transfer_fn",
+    "pos": [
+     820,
+     200
+    ],
+    "params": {
+     "num": "1",
+     "den": "0.5 1"
+    }
+   },
+   {
+    "id": "torque-constant",
+    "type": "gain",
+    "pos": [
+     1010,
+     200
+    ],
+    "params": {
+     "k": 0.01
+    }
+   },
+   {
+    "id": "torque",
+    "type": "sum",
+    "pos": [
+     1130,
+     200
+    ],
+    "params": {
+     "signs": "+-"
+    }
+   },
+   {
+    "id": "shaft",
+    "type": "transfer_fn",
+    "pos": [
+     1250,
+     200
+    ],
+    "params": {
+     "num": "1",
+     "den": "0.01 0.1"
+    }
+   },
+   {
+    "id": "emf-constant",
+    "type": "gain",
+    "pos": [
+     1010,
+     320
+    ],
+    "params": {
+     "k": 0.01
+    }
+   }
+  ],
+  "edges": [
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "error",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "angle",
+     "y"
+    ],
+    "to": [
+     "error",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "error",
+     "y"
+    ],
+    "to": [
+     "position-gain",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "position-gain",
+     "y"
+    ],
+    "to": [
+     "speed-error",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "shaft",
+     "y"
+    ],
+    "to": [
+     "speed-error",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "speed-error",
+     "y"
+    ],
+    "to": [
+     "speed-pi",
+     "e"
+    ]
+   },
+   {
+    "from": [
+     "speed-pi",
+     "u"
+    ],
+    "to": [
+     "emf",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "speed-pi",
+     "u"
+    ],
+    "to": [
+     "voltage",
+     "in"
+    ]
+   },
+   {
+    "from": [
+     "load",
+     "y"
+    ],
+    "to": [
+     "torque",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "shaft",
+     "y"
+    ],
+    "to": [
+     "angle",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "set-point",
+     "y"
+    ],
+    "to": [
+     "position",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "angle",
+     "y"
+    ],
+    "to": [
+     "position",
+     "b"
+    ]
+   },
+   {
+    "from": [
+     "emf",
+     "y"
+    ],
+    "to": [
+     "winding",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "winding",
+     "y"
+    ],
+    "to": [
+     "torque-constant",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "torque-constant",
+     "y"
+    ],
+    "to": [
+     "torque",
+     "a"
+    ]
+   },
+   {
+    "from": [
+     "torque",
+     "y"
+    ],
+    "to": [
+     "shaft",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "shaft",
+     "y"
+    ],
+    "to": [
+     "emf-constant",
+     "u"
+    ]
+   },
+   {
+    "from": [
+     "emf-constant",
+     "y"
+    ],
+    "to": [
+     "emf",
+     "b"
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "id": "motor",
+    "kind": "visual",
+    "label": "DC motor",
+    "nodes": [
+     "emf",
+     "winding",
+     "torque-constant",
+     "torque",
+     "shaft",
+     "emf-constant"
+    ]
+   }
+  ]
+ },
+ "run": {
+  "duration": 16,
+  "dt": 0.01
+ }
+}
