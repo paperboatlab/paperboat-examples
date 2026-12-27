@@ -25,9 +25,9 @@ its station mockups in [`assets/`](assets/).
 
 ## Control examples
 
-Five more, with the blocks of the control toolkit. They need Simplicial 0.16.0 or later and the control package
-(`paperboat package install control`). The first four are flows for the scratchpad, Simplicial's own station; the last has
-a station of its own, already built. Each says what to look at and what to try.
+Five more, with the blocks of the control toolkit. They need Simplicial 0.16.0 or later. The first four are flows for the
+scratchpad, Simplicial's own station, and need the control package (`paperboat package install control`); the last has a
+station of its own, already built with the blocks it uses. Each says what to look at and what to try.
 
 | Folder | What it shows |
 | --- | --- |
