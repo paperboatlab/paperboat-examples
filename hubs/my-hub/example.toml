@@ -54,13 +54,12 @@ atol = 1e-6
 rtol = 1e-4
 
 # Simplicial: each flow on the scratchpad, headless (its own --run --psf), built from {simplicial}/engine
-# with the control toolkit in engine/toolkit/control (tone.psf's Integrator)
 [[check]]
 name = "flows/watering"
 requires = ["cmake"]
 build = [
   ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
-  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad"],
 ]
 run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "balcony/watering.psf"]
 timeout = 2400
@@ -72,7 +71,7 @@ name = "flows/tone"
 requires = ["cmake"]
 build = [
   ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
-  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad", "paperboat_plugin_control"],
+  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad"],
 ]
 run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "pedal/tone.psf"]
 timeout = 2400

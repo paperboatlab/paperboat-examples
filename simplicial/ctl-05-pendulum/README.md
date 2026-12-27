@@ -1,7 +1,7 @@
 # Pendulum on a cart
 
-> **Needs**: Simplicial 0.16.0 or later, and the control package (`paperboat package install control`), which also brings
-> ControlSystemsBase for Julia. The flows run without Julia too.
+> **Needs**: Simplicial 0.16.0 or later. The station brings the control blocks it uses. For `design.jl`, Julix offers to
+> install ControlSystemsBase; the flows run without Julia.
 
 A pendulum on a cart, held upright while the cart goes half a metre to the side, and pushed at 8 s. The controller is
 designed in Julia from the station's own model, and runs in Simplicial.
