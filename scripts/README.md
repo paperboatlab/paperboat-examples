@@ -8,12 +8,15 @@ What CI runs (`.github/workflows/golden.yml`), runnable locally with the same fl
 | `golden.sh <folder>/...` | `golden.py --strict` over some groups | `scripts/golden.sh julix/` |
 | `sandbox-test.sh` | the guard's own test: with nothing set, `--check` refuses and `--` makes a sandbox where nothing is yours | CI (`golden.yml`); after a change to `sandbox.sh` |
 | `macos-tools-test.sh` | the scripts with macOS's tools (a realpath with no `-m`, no getent) on any system: `sandbox-test.sh`, `fetch-paperboat.sh` and `omc-docker.sh` (their downloads faked) | CI (`golden.yml`); after a change to these scripts |
-| `fetch-paperboat.sh <dir> [<tag>]` | paperboat and paperboatd from a release's rpm, unpacked | before `golden.sh simplicial/` without an installed paperboat |
+| `fetch-paperboat.sh <dir> [<tag>]` | paperboat and paperboatd from a release's rpm, unpacked | before `golden.sh simplicial/` or `hubs/` without an installed paperboat |
 | `omc-docker.sh <bin> <home>` (in a sandbox) | an `omc` that runs OpenModelica's image | before `golden.sh modelica/` or `hubs/` without omc |
-| `install-toolkits.sh <simplicial> <toolkit>...` | toolkits into a simplicial checkout, as `paperboat toolkit install` puts them | before `golden.sh simplicial/` or `hubs/` |
 | `lint-workflows.sh [<workflow>...]` | lint `.github/workflows/*.yml`: actionlint when installed, else a YAML parse | CI, on every pull request; before you push a workflow change |
 | `changed.sh <name>=<paths>...` | whether a group of paths changed since the base (`BASE`), as `<name>=true\|false` | CI's `Changed paths`: which groups a pull request runs |
 | `changed-test.sh` | `changed.sh`'s own test, in a throwaway repository, with a paste as macOS's | CI (`golden.yml`); after a change to `changed.sh` |
+
+The checks of `simplicial/` and `hubs/` run the examples as a person gets them, so their sandbox needs the released apps
+first: `scripts/sandbox.sh <dir> paperboat app install simplicial`, then the same with `paperboat package install
+control` (the `ctl-*` flows), then `scripts/sandbox.sh <dir> scripts/golden.sh simplicial/`.
 
 A pull request runs a group only when its folder, `golden.py`, `scripts/`, `tools/` or golden.yml changed; dev and
 main run every group, and so does the nightly run.

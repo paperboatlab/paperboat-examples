@@ -9,7 +9,7 @@ on:
     branches: [dev, main]
   pull_request:
   schedule:
-    - cron: "41 2 * * *"  # nightly on dev: every group, against the newest simplicial, toolkits and paperboat release
+    - cron: "41 2 * * *"  # nightly on dev: every group, against the newest releases
   workflow_dispatch:
 
 concurrency:
@@ -38,47 +38,26 @@ jobs:
         run: scripts/changed.sh simplicial=simplicial,$TOOLING julix=julix,$TOOLING modelica=modelica,$TOOLING malachite=malachite,$TOOLING hubs=hubs,$TOOLING
 
   # a job runs when its group changed, off a pull request, or when `changes` failed
+  # Simplicial's examples run as a person gets them: the newest releases of Paperboat, Simplicial and the control
+  # package, the packed pendulum.pst as it is committed, and each C++ station built in the release's build image
   simplicial:
     name: Simplicial stations
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.simplicial != 'false' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial, path: .simplicial }
-      # The optional toolkits 02 (control, optimization) and 08 (opencv) use, installed into the
-      # checkout's engine/toolkit/<name> as `paperboat toolkit install` does
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial-toolkit-optimization, path: .toolkits/optimization }
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial-toolkit-control, path: .toolkits/control }
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial-toolkit-opencv, path: .toolkits/opencv }
-      - run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build \
-            libopencv-core-dev libopencv-imgproc-dev libopencv-imgcodecs-dev rpm2cpio cpio ccache
-      # each C++ station builds the engine again: ccache makes the second and later ones (and the next run) hits
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ccache
-          key: ccache-golden-simplicial-${{ github.sha }}
-          restore-keys: ccache-golden-simplicial-
-      - run: scripts/install-toolkits.sh .simplicial .toolkits/optimization .toolkits/control .toolkits/opencv
-      # paperboat and paperboatd from the newest release's rpm: the Python levels lease their runtime
-      # from paperboatd, as on a desktop
+      # paperboat and paperboatd from the newest release's rpm
       - run: scripts/fetch-paperboat.sh "$RUNNER_TEMP/paperboat"
         env: { GH_TOKEN: "${{ github.token }}" }
+      # cmake and ninja build the control package's blocks, as `package install` does on a desktop
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" paperboat app install simplicial
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" paperboat package install control  # ctl-01 to ctl-04
+        env: { GH_TOKEN: "${{ github.token }}" }
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh simplicial/
-        env:
-          SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
-          CMAKE_GENERATOR: Ninja
-          CMAKE_BUILD_PARALLEL_LEVEL: 4  # the runner's cores; golden.sh defaults to 2 locally
-          CMAKE_CXX_COMPILER_LAUNCHER: ccache
-          CMAKE_C_COMPILER_LAUNCHER: ccache
-          CCACHE_MAXSIZE: 1G
-          CCACHE_BASEDIR: ${{ github.workspace }}  # each station's own build dir: relative paths, so they share hits
-          CCACHE_NOHASHDIR: "true"
 
   julix:
     name: Julix folders
@@ -116,8 +95,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - id: release
+        run: echo "tag=$(gh release view -R paperboatlab/malachite --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+        env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/checkout@v5
-        with: { repository: paperboatlab/malachite, path: .malachite-app }
+        with: { repository: paperboatlab/malachite, ref: "${{ steps.release.outputs.tag }}", path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       # its server's code imports the kit (tools/malachite-index.ts runs it): its packages, no scripts
@@ -135,8 +117,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      # cooling and plot: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout,
-      # with no optional toolkit (the hub's flows use built-in blocks alone); index: node
+      # cooling and plot: Julia; tone-filter: omc in the OpenModelica image; flows: the newest releases of Paperboat and
+      # Simplicial (the hub's flows use built-in blocks alone); index: the newest release of Malachite
       - uses: julia-actions/setup-julia@v2
         with: { version: '1.11' }
       # ~/.julia: the hub's packages (JulixPlot, for the plot check), kept between runs
@@ -146,11 +128,15 @@ jobs:
           path: ${{ runner.temp }}/omc-home
           key: omc-1.27.1-msl-4.0.0
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/omc-docker.sh "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
+      - run: scripts/fetch-paperboat.sh "$RUNNER_TEMP/paperboat"
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" paperboat app install simplicial
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - id: release
+        run: echo "tag=$(gh release view -R paperboatlab/malachite --json tagName -q .tagName)" >> "$GITHUB_OUTPUT"
+        env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial, path: .simplicial }
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/malachite, path: .malachite-app }
+        with: { repository: paperboatlab/malachite, ref: "${{ steps.release.outputs.tag }}", path: .malachite-app }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       # its server's code imports the kit (tools/malachite-index.ts runs it): its packages, no scripts
@@ -158,7 +144,4 @@ jobs:
         working-directory: .malachite-app
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/golden.sh hubs/
         env:
-          SIMPLICIAL_DIR: ${{ github.workspace }}/.simplicial
           MALACHITE_DIR: ${{ github.workspace }}/.malachite-app
-          CMAKE_GENERATOR: Ninja
-          CMAKE_BUILD_PARALLEL_LEVEL: 4  # the runner's cores; golden.sh defaults to 2 locally

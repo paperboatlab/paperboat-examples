@@ -1,5 +1,5 @@
-# The golden harness's manifest (docs/golden.md): each flow headless on the station as it is packed (pendulum.pst: its
-# module, run by Paperboat's station host), compared with its golden file.
+# The golden harness's manifest (docs/golden.md): each flow run headless as a person runs it, with the released
+# Paperboat and Simplicial, on the station as it is packed (pendulum.pst), compared with its golden file.
 kind = "simplicial"
 app = "simplicial"
 name = "Control 05 Pendulum on a Cart"
@@ -7,18 +7,18 @@ description = "A pendulum held upright: designed in Julia from the station's own
 
 [[check]]
 name = "1-state-feedback"
-requires = ["unzip", "paperboat-station"]
-build = [["unzip", "-oq", "pendulum.pst", "-d", "build"]]
-run = ["paperboat-station", "--module", "build/station.wasm", "--descriptor", "build/descriptor.toml", "--run", "--psf", "1-state-feedback.psf"]
-timeout = 120
+copy = true      # a run writes into its folder
+requires = ["paperboat", "python3"]
+run = ["python3", "{repo}/tools/paperboat-run.py", "1-state-feedback.psf"]
+timeout = 600
 output = "simplicial"
 golden = "1-state-feedback.expected.json"
 
 [[check]]
 name = "2-kalman-filter"
-requires = ["unzip", "paperboat-station"]
-build = [["unzip", "-oq", "pendulum.pst", "-d", "build"]]
-run = ["paperboat-station", "--module", "build/station.wasm", "--descriptor", "build/descriptor.toml", "--run", "--psf", "2-kalman-filter.psf"]
-timeout = 120
+copy = true      # a run writes into its folder
+requires = ["paperboat", "python3"]
+run = ["python3", "{repo}/tools/paperboat-run.py", "2-kalman-filter.psf"]
+timeout = 600
 output = "simplicial"
 golden = "2-kalman-filter.expected.json"
