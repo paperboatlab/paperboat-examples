@@ -135,9 +135,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      # cooling and plot: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout
-      # with the control toolkit (and the optimization one it links), as `paperboat toolkit install control` does;
-      # index: node
+      # cooling and plot: Julia; tone-filter: omc in the OpenModelica image; flows: the scratchpad on a simplicial checkout,
+      # with no optional toolkit (the hub's flows use built-in blocks alone); index: node
       - uses: julia-actions/setup-julia@v2
         with: { version: '1.11' }
       # ~/.julia: the hub's packages (JulixPlot, for the plot check), kept between runs
@@ -149,11 +148,6 @@ jobs:
       - run: scripts/sandbox.sh "$RUNNER_TEMP/sandbox" scripts/omc-docker.sh "$RUNNER_TEMP/bin" "$RUNNER_TEMP/omc-home"
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/simplicial, path: .simplicial }
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial-toolkit-optimization, ref: v0.1.1, path: .tk-optimization }
-      - uses: actions/checkout@v5
-        with: { repository: paperboatlab/simplicial-toolkit-control, ref: v0.1.2, path: .tk-control }
-      - run: scripts/install-toolkits.sh .simplicial .tk-optimization .tk-control
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build
       - uses: actions/checkout@v5
         with: { repository: paperboatlab/malachite, path: .malachite-app }

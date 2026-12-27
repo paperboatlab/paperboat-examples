@@ -37,6 +37,6 @@ Embedded, the model shows as a card: its name, its description and **Open in Art
 
 ## A quick look, in Simplicial
 
-[[tone.psf]] is a flow on Simplicial's scratchpad: a Sine wave (the string) into an Integrator, drawn on two graphs. The Sine's amplitude and frequency aren't numbers but the names `gain` and `freq`: the flow's own variables, picked from the setting's list. The Integrator comes from the control toolkit: install it first with Run › Toolkits…. The run uses RK45, a solver that picks its own step size.
+[[tone.psf]] is a flow on Simplicial's scratchpad: a Sine wave (the string) into an Integrator, drawn on two graphs. The Sine's amplitude and frequency aren't numbers but the names `gain` and `freq`: the flow's own variables, picked from the setting's list. The run uses RK45, a solver that picks its own step size.
 
 **Try next.** The kit's 22 nF sounds too dark, so try 10 nF without touching the model. In Articula, after Simulate, click the number of `C` under *Parameters*, type `10e-9` and press Enter. The row says *this run only*. Press *Re-simulate* at the bottom, then hold Ctrl and click the card of *Run 1*. You should see `vin` and `vout`, each with both runs, and above the plots a table of what is different: `C`. The cut-off rises to about 1.6 kHz, and `vout` grows to about 0.85 of `vin`: brighter. To keep the new value, write `C = 10e-9` in your copy of the model.
