@@ -34,8 +34,8 @@ python3 golden.py --update simplicial/09-modular-synth-cpp   # rewrite one examp
 
 What CI runs, the same way: [scripts/README.md](scripts/README.md) (`scripts/sandbox.sh ../pb-sandbox scripts/golden.sh julix/`).
 
-A C++ station builds against a [simplicial](https://github.com/paperboatlab/simplicial) checkout
-next to this one (or `$SIMPLICIAL_DIR`); a check whose tools are missing is skipped, not failed.
+A Simplicial example runs as a person runs it, with `paperboat run` and the installed release of
+[Simplicial](https://github.com/paperboatlab/simplicial); a check whose tools are missing is skipped, not failed.
 
 ## CI
 

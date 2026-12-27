@@ -53,27 +53,21 @@ golden = "golden/tone-filter.json"
 atol = 1e-6
 rtol = 1e-4
 
-# Simplicial: each flow on the scratchpad, headless (its own --run --psf), built from {simplicial}/engine
+# Simplicial: each flow on the scratchpad, as a person runs it (tools/paperboat-run.py)
 [[check]]
 name = "flows/watering"
-requires = ["cmake"]
-build = [
-  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
-  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad"],
-]
-run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "balcony/watering.psf"]
-timeout = 2400
+copy = true      # a run writes into its folder
+requires = ["paperboat", "python3"]
+run = ["python3", "{repo}/tools/paperboat-run.py", "balcony/watering.psf"]
+timeout = 600
 output = "simplicial"
 golden = "golden/watering.json"
 
 [[check]]
 name = "flows/tone"
-requires = ["cmake"]
-build = [
-  ["cmake", "-S", "{simplicial}/engine", "-B", "{repo}/build/scratchpad", "-DCMAKE_BUILD_TYPE=Release"],
-  ["cmake", "--build", "{repo}/build/scratchpad", "--target", "paperboat-scratchpad"],
-]
-run = ["{repo}/build/scratchpad/scratchpad/paperboat-scratchpad", "--run", "--psf", "pedal/tone.psf"]
-timeout = 2400
+copy = true      # a run writes into its folder
+requires = ["paperboat", "python3"]
+run = ["python3", "{repo}/tools/paperboat-run.py", "pedal/tone.psf"]
+timeout = 600
 output = "simplicial"
 golden = "golden/tone.json"

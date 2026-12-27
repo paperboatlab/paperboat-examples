@@ -62,11 +62,13 @@ that moved it.
 
 ## Running each kind headless
 
-- **simplicial:** a station's own `--run` (a C++ station built against `{simplicial}/engine`); a
-  saved flow with `{simplicial}/bin/simplicial open <file.psf> --run`, or, for a flow in the format
-  the app saves now (`"paperboat": 1`, which `open` rejects: simplicial#66), the station's own
-  `--run --psf <file.psf>`. Python and Julia stations run through the engine,
-  `simplicial-engine host <dir> --run`, which leases a runtime from `paperboatd`.
+- **simplicial:** as a person runs it, with the released Paperboat and apps: `paperboat run . --run` for a
+  station's starter, `paperboat run <file.psf>` for a flow. So a C++ station is built in the release's build image with
+  the toolkits that image carries, a packed `.pst` runs as it is committed (or is built again, as on a desktop, when
+  the app finds it stale), and a scratchpad flow takes the installed toolkits. `paperboat run` starts each line with the
+  station's name, so a check runs it through `tools/paperboat-run.py`, which prints the bare JSON lines:
+  `run = ["python3", "{repo}/tools/paperboat-run.py", "<file.psf>"]`, `requires = ["paperboat", "python3"]`,
+  `copy = true` (a run writes into its folder).
 - **julix:** Julix has no headless run yet, so a check runs the folder's script with Julia itself,
   `julia --project=. --startup-file=no main.jl` (`requires = ["julia"]`), in the folder's own
   environment (`Project.toml`, `Manifest.toml`), and the script writes its results (TOML is in
